@@ -1,546 +1,257 @@
 'use client'
 
-import { useEffect, useState } from 'react'
-import Image from 'next/image'
+import Image from './components/PortfolioImage'
+import Toolbox from './components/Toolbox'
+import TypewriterRole from './components/TypewriterRole'
+import SocialRail from './components/SocialRail'
+import BackToTop from './components/BackToTop'
+import ScrollProgress from './components/ScrollProgress'
+import { ArrowDown, ArrowDownLeft, ArrowUpRight, Download } from 'lucide-react'
 import ProjectCard from './components/ProjectCard'
-import { ArrowRight, Download, Github, Instagram, Linkedin, Mail, Phone } from 'lucide-react'
-import styles from './page.module.css'
+import Contact from './components/Contact'
+import { usePreferences } from './components/Preferences'
 import { staticProjects } from './data/projects'
-
-type Locale = 'pt' | 'en'
-
-const fullName = 'Dinis Félix'
-const contactEmail = 'dinisdev1@gmail.com'
-const contactPhone = '+351 918 544 992'
-
-const copy = {
-  pt: {
-    roles: ['Desenvolvedor Full Stack', 'Desenvolvimento Web Moderno', 'Soluções Inovadoras'],
-    followMe: 'Segue-me',
-    heroTitle: `Olá, sou o ${fullName}`,
-    heroDescription:
-      'Desenvolvedor focado em criar experiências web funcionais e aplicações escaláveis, com arquitetura sólida, performance e código limpo.',
-    portfolioBtn: 'Meus Projetos',
-    contactBtn: 'Contactos',
-    downloadBtn: 'Descarregar CV',
-    aboutLead:
-      'Acredito numa abordagem focada no utilizador, garantindo que cada projeto que desenvolvo é pensado para responder às necessidades reais de quem o utiliza.',
-    aboutMini: 'Isto sou eu.',
-    aboutHello: `Olá, sou o ${fullName}.`,
-    aboutBodyOne:
-      'Acredito na criação de experiências digitais completas e centradas no utilizador, garantindo que cada produto que desenvolvo seja tecnicamente sólido e relevante para quem o utiliza.',
-    aboutBodyTwo: `Sou um desenvolvedor full stack dedicado a transformar ideias em aplicações escaláveis para o mundo real. Trabalho tanto com frontend como backend, criando interfaces intuitivas e, ao mesmo tempo, sistemas fiáveis e de alto desempenho e segurança.
-      A minha abordagem foca-se numa arquitetura limpa, alta performance e fácil usabilidade. Ao combinar tecnologias modernas com design pensado ao detalhe, procuro entregar soluções que não só funcionam com eficiência, como também agregam valor real para os utilizadores e negócios.`,
-    aboutTitle: 'Sobre Mim',
-    aboutText:
-      'Desenvolvedor Full Stack especializado em construir produtos web que resolvem problemas reais de negócio.',
-    solveTitle: 'O Que Eu Resolvo',
-    solveText:
-      'Empresas perdem dinheiro com sistemas lentos, interfaces confusas e processos manuais. Eu construo aplicações rápidas, intuitivas e automatizadas que aumentam conversão e economizam tempo.',
-    stackTitle: 'A MINHA STACK',
-    toolsTitle: 'Ferramentas',
-    projectsTitle: 'Projetos',
-    loadingProjects: 'A carregar projetos...',
-    contactKicker: 'ENTRAR EM CONTACTO',
-    contactTitle: 'Contacto',
-    contactText:
-      'Tem um projeto em mente? Entre em contacto comigo e responderei o mais breve possível.',
-    contactEmailLabel: 'EMAIL',
-    contactEmailHint: 'A melhor forma de me contactar. Resposta dentro de 24 horas.',
-    contactEmailAction: 'ENVIAR EMAIL',
-    contactCvLabel: 'CURRICULUM VITAE',
-    contactCvTitle: 'Descarregar CV',
-    contactCvHint: 'Visão completa da minha experiência, educação e competências técnicas.',
-    contactCvAction: 'DESCARREGAR PDF',
-  },
-  en: {
-    roles: ['Full Stack Developer', 'Modern Web Development', 'Innovative Solutions'],
-    followMe: 'Follow me',
-    heroTitle: `Hello, I am ${fullName}`,
-    heroDescription:
-      'Engineer focused on building functional web experiences and scalable applications with solid architecture, performance, and clean code.',
-    portfolioBtn: 'My Projects',
-    contactBtn: 'Contacts',
-    downloadBtn: 'Download CV',
-    aboutLead:
-      'I believe in a user centered approach, ensuring every project I build is tailored to the real needs of its users.',
-    aboutMini: 'This is me.',
-    aboutHello: `Hi, I am ${fullName}.`,
-    aboutBodyOne:
-      'I believe in building complete, user focused digital experiences, ensuring that every product I create is both technically robust and meaningful to the people who use it.',
-    aboutBodyTwo: `I'm a full stack developer dedicated to transforming ideas into scalable, real world applications. I work across both frontend and backend, crafting intuitive interfaces while designing reliable, high performance systems behind the scenes.
-      My approach centers on clean architecture, performance, and usability. By combining modern technologies with thoughtful design, I aim to deliver solutions that not only function efficiently but also provide genuine value to users and businesses.`,
-    aboutTitle: 'About Me',
-    aboutText:
-      'Full Stack Developer specialized in building web products that solve real business problems.',
-    solveTitle: 'What I Solve',
-    solveText:
-      'Companies lose money with slow systems, confusing interfaces, and manual processes. I build fast, intuitive, and automated applications that increase conversion and save time.',
-    stackTitle: 'MY STACK',
-    toolsTitle: 'Tools',
-    projectsTitle: 'Projects',
-    loadingProjects: 'Loading projects...',
-    contactKicker: 'GET IN TOUCH',
-    contactTitle: 'Contact',
-    contactText:
-      'Have a project in mind? Contact me and I will reply as soon as possible.',
-    contactEmailLabel: 'EMAIL',
-    contactEmailHint: 'The best way to reach me. Answers within 24 hours.',
-    contactEmailAction: 'SEND EMAIL',
-    contactCvLabel: 'CURRICULUM VITAE',
-    contactCvTitle: 'Download CV',
-    contactCvHint: 'Complete view of my experience, education, and technical skills.',
-    contactCvAction: 'DOWNLOAD PDF',
-  },
-} as const
-
-const socialLinks = [
-  {
-    href: 'https://github.com/Dinis1727',
-    label: 'GitHub',
-    icon: Github,
-  },
-  {
-    href: 'https://www.linkedin.com/in/dinis-f%C3%A9lix-4baa2030a/',
-    label: 'LinkedIn',
-    icon: Linkedin,
-  },
-  {
-    href: 'https://instagram.com/dinis.19_',
-    label: 'Instagram',
-    icon: Instagram,
-  },
-]
+import { cvUrl } from './data/site'
+import styles from './page.module.css'
 
 export default function Home() {
-  //const [projects, setProjects] = useState<any[]>([])
-  //const [loading, setLoading] = useState(true)
-  const [scrollProgress, setScrollProgress] = useState(0)
-  const [animatedText, setAnimatedText] = useState('')
-  const [roleIndex, setRoleIndex] = useState(0)
-  const [isDeleting, setIsDeleting] = useState(false)
-  const [animationStarted, setAnimationStarted] = useState(false)
-  const [caretVisible, setCaretVisible] = useState(true)
-  const [locale, setLocale] = useState<Locale>('pt')
-
-  const t = copy[locale]
-  const projects = staticProjects.map(project => ({
-    ...project,
-    description: project.description[locale],
-  }))
-
-  const scrollToSection = (id: string) => {
-    const section = document.getElementById(id)
-    if (!section) return
-
-    section.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    window.history.replaceState(null, '', window.location.pathname + window.location.search)
-  }
-
-  useEffect(() => {
-    const storedLocale = (localStorage.getItem('portfolio:language') as Locale | null) ?? 'pt'
-    setLocale(storedLocale)
-
-    const onSettingsChanged = (event: Event) => {
-      const detail = (event as CustomEvent<{ language?: Locale }>).detail
-      if (detail?.language) setLocale(detail.language)
-    }
-
-    window.addEventListener('portfolio:settings-changed', onSettingsChanged)
-    return () => window.removeEventListener('portfolio:settings-changed', onSettingsChanged)
-  }, [])
-
-  /*
-  useEffect(() => {
-    const fetchProjects = async () => {
-      try {
-        const base = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000'
-        const res = await fetch(`${base}/projects`)
-        const data = await res.json()
-        setProjects(data)
-      } catch (err) {
-        console.error('Failed to fetch projects:', err)
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    fetchProjects()
-  }, [])
-  */
-
-  useEffect(() => {
-    setAnimatedText('')
-    setRoleIndex(0)
-    setIsDeleting(false)
-    setAnimationStarted(false)
-
-    const startDelay = window.setTimeout(() => {
-      setAnimationStarted(true)
-    }, 500)
-
-    return () => clearTimeout(startDelay)
-  }, [locale])
-
-  useEffect(() => {
-    if (!animationStarted) return
-
-    const currentRoles = t.roles
-    const currentRole = currentRoles[roleIndex % currentRoles.length]
-
-    if (!isDeleting && animatedText === currentRole) {
-      const holdDelay = window.setTimeout(() => {
-        setIsDeleting(true)
-      }, 1200)
-
-      return () => clearTimeout(holdDelay)
-    }
-
-    if (isDeleting && animatedText.length === 0) {
-      const nextRoleDelay = window.setTimeout(() => {
-        setIsDeleting(false)
-        setRoleIndex(prev => (prev + 1) % currentRoles.length)
-      }, 220)
-
-      return () => clearTimeout(nextRoleDelay)
-    }
-
-    const typingDelay = window.setTimeout(
-      () => {
-        setAnimatedText(prev =>
-          isDeleting
-            ? currentRole.slice(0, Math.max(prev.length - 1, 0))
-            : currentRole.slice(0, prev.length + 1),
-        )
-      },
-      isDeleting ? 45 : 85,
-    )
-
-    return () => clearTimeout(typingDelay)
-  }, [animatedText, roleIndex, isDeleting, animationStarted, t.roles])
-
-  useEffect(() => {
-    const blink = setInterval(() => setCaretVisible(prev => !prev), 500)
-    return () => clearInterval(blink)
-  }, [])
-
-  useEffect(() => {
-    let frame = 0
-
-    const updateProgress = () => {
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
-      const nextProgress = maxScroll > 0 ? window.scrollY / maxScroll : 0
-      setScrollProgress(Math.min(1, Math.max(0, nextProgress)))
-      frame = 0
-    }
-
-    const onScrollOrResize = () => {
-      if (frame) return
-      frame = window.requestAnimationFrame(updateProgress)
-    }
-
-    updateProgress()
-    window.addEventListener('scroll', onScrollOrResize, { passive: true })
-    window.addEventListener('resize', onScrollOrResize)
-
-    return () => {
-      window.removeEventListener('scroll', onScrollOrResize)
-      window.removeEventListener('resize', onScrollOrResize)
-      if (frame) window.cancelAnimationFrame(frame)
-    }
-  //}, [loading, projects.length])
-  }, [projects.length])
-
-  useEffect(() => {
-    const rows = Array.from(document.querySelectorAll<HTMLElement>(`.${styles.skillsRow}`))
-    if (!rows.length) return
-
-    const observer = new IntersectionObserver(
-      entries => {
-        entries.forEach(entry => {
-          const target = entry.target as HTMLElement
-          const inView = entry.isIntersecting && entry.intersectionRatio > 0.18
-          target.dataset.inview = inView ? 'true' : 'false'
-        })
-      },
-      {
-        threshold: [0.14, 0.3, 0.45],
-        rootMargin: '0px 0px -10% 0px',
-      },
-    )
-
-    rows.forEach((row, rowIndex) => {
-      row.dataset.inview = 'false'
-      const label = row.querySelector<HTMLElement>(`.${styles.skillsLabel}`)
-      const chips = Array.from(row.querySelectorAll<HTMLElement>(`.${styles.skillChip}`))
-      const rowDelay = rowIndex * 260
-
-      if (label) label.style.setProperty('--reveal-delay', `${rowDelay}ms`)
-
-      chips.forEach((chip, chipIndex) => {
-        chip.style.setProperty('--reveal-delay', `${rowDelay + 110 + chipIndex * 75}ms`)
-      })
-
-      observer.observe(row)
-    })
-
-    return () => observer.disconnect()
-  }, [locale])
-
-  useEffect(() => {
-    const textNodes = Array.from(document.querySelectorAll<HTMLElement>(`.${styles.textReveal}`))
-    if (!textNodes.length) return
-
-    const observer = new IntersectionObserver(
-      entries => {
-        entries.forEach(entry => {
-          const target = entry.target as HTMLElement
-          const inView = entry.isIntersecting && entry.intersectionRatio > 0.16
-          target.dataset.reveal = inView ? 'true' : 'false'
-        })
-      },
-      {
-        threshold: [0.12, 0.24, 0.4],
-        rootMargin: '0px 0px -10% 0px',
-      },
-    )
-
-    textNodes.forEach((node, index) => {
-      node.dataset.reveal = 'false'
-      node.style.setProperty('--text-reveal-delay', `${Math.min(index * 45, 520)}ms`)
-      observer.observe(node)
-    })
-
-    return () => observer.disconnect()
-  //}, [locale, loading, projects.length])
-  }, [locale, projects.length])
+  const { locale } = usePreferences()
+  const pt = locale === 'pt'
 
   return (
-    <div className={styles.page}>
-      <div className={styles.scrollProgress} aria-hidden>
-        <span className={styles.scrollProgressTrack}>
-          <span className={styles.scrollProgressFill} style={{ height: `${scrollProgress * 100}%` }} />
-        </span>
-      </div>
-
-      <section id="home" className={styles.hero}>
-        <div className={styles.heroLeft}>
-          <aside className={styles.socialRail}>
-            <div className={styles.socialLine} />
-            <div className={styles.socialIcons}>
-              {socialLinks.map(item => {
-                const Icon = item.icon
-
-                return (
-                  <a
-                    key={item.label}
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={styles.socialLink}
-                    aria-label={item.label}
-                  >
-                    <Icon size={16} />
-                  </a>
-                )
-              })}
-            </div>
-            <p className={styles.socialLabel}>{t.followMe}</p>
-          </aside>
-
-          <div className={styles.heroContent}>
-            <h1 className={styles.title}>{t.heroTitle}</h1>
-            <p className={styles.role}>
-              {animationStarted ? animatedText : ''}
-              <span className={`${styles.caret} ${caretVisible ? styles.caretVisible : ''}`} aria-hidden />
+    <>
+      <BackToTop />
+      <ScrollProgress />
+      <section
+        id="home"
+        className={`${styles.hero} ${styles.container}`}
+        aria-labelledby="hero-title"
+        tabIndex={-1}
+      >
+        <SocialRail />
+        <div className={styles.heroTopline}>
+          <span>
+            <i />
+            {pt ? 'CÓDIGO, DESIGN & UM POUCO DE MIM' : 'CODE, DESIGN & A LITTLE ABOUT ME'}
+          </span>
+          <span>PORTUGAL / FULL STACK DEVELOPER</span>
+        </div>
+        <h1 id="hero-title" className={styles.heroTitle}>
+          <span>Dinis</span>{' '}
+          <span>
+            Félix<span className={styles.nameDot}>.</span>
+          </span>
+          <span className={styles.titleAsterisk} aria-hidden="true">
+            ✳
+          </span>
+        </h1>
+        <div className={styles.heroGrid}>
+          <div className={styles.heroCopy}>
+            <TypewriterRole key={locale} />
+            <p className={styles.heroLead}>
+              {pt ? 'Código sólido.' : 'Solid code.'}
+              <br />
+              <em>{pt ? 'Experiências com intenção.' : 'Thoughtful experiences.'}</em>
             </p>
-            <p className={styles.description}>{t.heroDescription}</p>
-
-            <div className={styles.actions}>
-              <button type="button" className={styles.primaryButton} onClick={() => scrollToSection('projects')}>
-                {t.portfolioBtn}
-              </button>
-              <button type="button" className={styles.secondaryButton} onClick={() => scrollToSection('contact')}>
-                {t.contactBtn}
-              </button>
-              <a
-                href="/Dinis-Felix-CV.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.secondaryButton}
-              >
-                {t.downloadBtn}
+            <p className={styles.heroDescription}>
+              {pt
+                ? 'Sou um developer full stack. Construo interfaces intuitivas e sistemas fiáveis, com atenção a quem os utiliza.'
+                : 'I’m a full stack developer. I build intuitive interfaces and reliable systems, with care for the people using them.'}
+            </p>
+            <div className={styles.heroActions}>
+              <a href="#projects" className={styles.primaryButton}>
+                {pt ? 'Explorar projetos' : 'Explore my work'}
+                <ArrowDown size={17} aria-hidden="true" />
+              </a>
+              <a href="#contact" className={styles.textLink}>
+                {pt ? 'Vamos conversar' : 'Let’s talk'}
+                <ArrowUpRight size={17} aria-hidden="true" />
               </a>
             </div>
           </div>
-        </div>
-
-        <div className={styles.heroRight}>
-          <Image
-            src="/profile.png"
-            alt="Dinis Félix"
-            fill
-            priority
-            sizes="(max-width: 1024px) 100vw, 50vw"
-            className={styles.heroImage}
-          />
-        </div>
-      </section>
-
-      <section id="about" className={`${styles.contentSection} ${styles.aboutSection}`}>
-        <div className={styles.sectionInnerFull}>
-          <div id="about-lead" className={styles.aboutIntro}>
-            <p className={`${styles.aboutLead} ${styles.textReveal}`}>{t.aboutLead}</p>
-            <p className={`${styles.aboutMini} ${styles.textReveal}`}>{t.aboutMini}</p>
-            <div className={styles.aboutDivider} />
-            <div className={styles.aboutProfileGrid}>
-              <h3 className={`${styles.aboutProfileTitle} ${styles.textReveal}`}>{t.aboutHello}</h3>
-              <div className={styles.aboutProfileBody}>
-                <p className={styles.textReveal}>{t.aboutBodyOne}</p>
-                {t.aboutBodyTwo.split('\n\n').map((paragraph, index) => (
-                  <p key={`about-body-two-${index}`} className={styles.textReveal}>{paragraph}</p>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div id="stack" className={styles.aboutStackOnly}>
-            <p className={`${styles.stackKicker} ${styles.textReveal}`}>{t.stackTitle}</p>
-            <div className={styles.skillsMatrix}>
-              <div className={styles.skillsRow}>
-                <h4 className={styles.skillsLabel}>FRONTEND</h4>
-                <ul className={styles.skillsItems}>
-                  <li className={styles.skillChip}><span className={styles.skillIcon}><Image src="/tools/js.png" alt="JavaScript" width={28} height={28} className={styles.skillIconImg} /></span><span>JavaScript</span></li>
-                  <li className={styles.skillChip}><span className={styles.skillIcon}><Image src="/tools/ts.png" alt="TypeScript" width={28} height={28} className={styles.skillIconImg} /></span><span>TypeScript</span></li>
-                  <li className={styles.skillChip}><span className={styles.skillIcon}><Image src="/tools/react.svg" alt="React" width={28} height={28} className={styles.skillIconImg} /></span><span>React</span></li>
-                  <li className={styles.skillChip}><span className={styles.skillIcon}><Image src="/tools/next.webp" alt="Next.js" width={28} height={28} className={styles.skillIconImg} /></span><span>Next.js</span></li>
-                  <li className={styles.skillChip}><span className={styles.skillIcon}><Image src="/tools/tailwind.svg" alt="Tailwind CSS" width={28} height={28} className={styles.skillIconImg} /></span><span>Tailwind CSS</span></li>
-                  <li className={styles.skillChip}><span className={styles.skillIcon}><Image src="/tools/bootstrap.svg" alt="Bootstrap" width={28} height={28} className={styles.skillIconImg} /></span><span>Bootstrap</span></li>
-                </ul>
-              </div>
-
-              <div className={styles.skillsRow}>
-                <h4 className={styles.skillsLabel}>BACKEND</h4>
-                <ul className={styles.skillsItems}>
-                  <li className={styles.skillChip}><span className={styles.skillIcon}><Image src="/tools/node.svg" alt="Node.js" width={28} height={28} className={styles.skillIconImg} /></span><span>Node.js</span></li>
-                  <li className={styles.skillChip}><span className={styles.skillIcon}><Image src="/tools/nest.svg" alt="NestJS" width={28} height={28} className={styles.skillIconImg} /></span><span>NestJS</span></li>
-                  <li className={styles.skillChip}><span className={styles.skillIcon}><Image src="/tools/csharp.svg" alt="C#" width={28} height={28} className={styles.skillIconImg} /></span><span>C#</span></li>
-                  <li className={styles.skillChip}><span className={styles.skillIcon}><Image src="/tools/java.svg" alt="Java" width={28} height={28} className={styles.skillIconImg} /></span><span>Java</span></li>
-                </ul>
-              </div>
-
-              <div className={styles.skillsRow}>
-                <h4 className={styles.skillsLabel}>DATABASE</h4>
-                <ul className={styles.skillsItems}>
-                  <li className={styles.skillChip}><span className={styles.skillIcon}><Image src="/tools/postgreSQL.webp" alt="PostgreSQL" width={28} height={28} className={styles.skillIconImg} /></span><span>PostgreSQL</span></li>
-                  <li className={styles.skillChip}><span className={styles.skillIcon}><Image src="/tools/mysql.svg" alt="MySQL" width={28} height={28} className={styles.skillIconImg} /></span><span>MySQL</span></li>
-                  <li className={styles.skillChip}><span className={styles.skillIcon}><Image src="/tools/prisma.png" alt="Prisma" width={28} height={28} className={`${styles.skillIconImg} ${styles.skillIconInvertOnLight}`} /></span><span>Prisma</span></li>
-                  <li className={styles.skillChip}><span className={styles.skillIcon}><Image src="/tools/mongodb.svg" alt="MongoDB" width={28} height={28} className={styles.skillIconImg} /></span><span>MongoDB</span></li>
-                </ul>
-              </div>
-
-              <div className={styles.skillsRow}>
-                <h4 className={`${styles.skillsLabel} ${styles.skillsLabelTools}`}>{locale === 'pt' ? 'FERRAMENTAS' : 'TOOLS'}</h4>
-                <ul className={styles.skillsItems}>
-                  <li className={styles.skillChip}><span className={styles.skillIcon}><Image src="/tools/git.png" alt="Git" width={28} height={28} className={styles.skillIconImg} /></span><span>Git</span></li>
-                  <li className={styles.skillChip}><span className={styles.skillIcon}><Image src="/tools/docker.svg" alt="Docker" width={28} height={28} className={`${styles.skillIconImg} ${styles.skillIconInvertOnLight}`} /></span><span>Docker</span></li>
-                  <li className={styles.skillChip}><span className={styles.skillIcon}><Image src="/tools/aws.png" alt="AWS" width={28} height={28} className={styles.skillIconImg} /></span><span>AWS</span></li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="projects" className={`${styles.contentSectionAlt} ${styles.projectsSection}`}>
-        <div className={styles.sectionInnerWide}>
-          <h2 className={`${styles.sectionTitle} ${styles.textReveal}`}>{t.projectsTitle}</h2>
-          {/*loading ? (
-            <p className={`${styles.sectionText} ${styles.textReveal}`}>{t.loadingProjects}</p>
-          ) : (
-            <div className={styles.projectGrid}>
-              {projects.map(p => (
-                <ProjectCard
-                  key={p.id}
-                  title={p.title}
-                  description={p.description}
-                  tags={p.tags}
-                  demoUrl={p.demoUrl}
-                  className={styles.textReveal}
-                />
-              ))}
-            </div>
-          )}
-          */
-          }
-          <div className={styles.projectGrid}>
-            {projects.map(p => (
-              <ProjectCard
-                key={p.id}
-                title={p.title}
-                description={p.description}
-                tags={p.tags}
-                demoUrl={p.demoUrl}
-                className={styles.textReveal}
+          <div className={styles.portraitComposition}>
+            <div className={styles.portraitFrame}>
+              <span className={styles.portraitLabel} aria-hidden="true">
+                {pt ? 'O LADO HUMANO DO CÓDIGO.' : 'THE HUMAN SIDE OF CODE.'}
+              </span>
+              <Image
+                src="/images/dinis-felix.webp"
+                alt={pt ? 'Retrato de Dinis Félix' : 'Portrait of Dinis Félix'}
+                width={960}
+                height={960}
+                priority
+                sizes="(max-width: 400px) 260px, (max-width: 760px) 390px, (max-width: 1100px) 330px, 400px"
+                className={styles.portraitImage}
               />
-            ))}
+              <span className={styles.portraitCross} aria-hidden="true">
+                +
+              </span>
+            </div>
+            <a
+              href="#projects"
+              className={styles.orbitLink}
+              aria-label={pt ? 'Descobrir os projetos selecionados' : 'Discover selected projects'}
+            >
+              <svg className={styles.orbitText} viewBox="0 0 120 120" aria-hidden="true">
+                <defs>
+                  <path id="orbit-path" d="M60,60 m-43,0 a43,43 0 1,1 86,0 a43,43 0 1,1 -86,0" />
+                </defs>
+                <text>
+                  <textPath href="#orbit-path" textLength="267">
+                    {pt
+                      ? 'IDEIAS EM CÓDIGO · CÓDIGO EM EXPERIÊNCIAS · '
+                      : 'IDEAS INTO CODE · CODE INTO EXPERIENCES · '}
+                  </textPath>
+                </text>
+              </svg>
+              <ArrowDownLeft size={37} strokeWidth={1.4} aria-hidden="true" />
+            </a>
+            <div className={styles.portraitCaption}>
+              <span>DINIS FÉLIX</span>
+              <span>
+                {pt ? 'Entre a lógica e a criatividade.' : 'Between logic and creativity.'}
+              </span>
+            </div>
           </div>
+        </div>
+        <div className={styles.heroBottom}>
+          <a href="#projects">
+            <ArrowDown size={15} aria-hidden="true" />
+            {pt ? 'CONTINUA A EXPLORAR' : 'KEEP EXPLORING'}
+          </a>
+          <span>
+            FRONTEND <i>↔</i> BACKEND
+          </span>
         </div>
       </section>
 
-      <section id="contact" className={`${styles.contentSectionAlt} ${styles.contactSection}`}>
-        <div className={styles.sectionInnerWide}>
-          <div className={styles.contactHeader}>
-            <p className={`${styles.contactKicker} ${styles.textReveal}`}>{t.contactKicker}</p>
-            <h2 className={`${styles.contactTitle} ${styles.textReveal}`}>{t.contactTitle}</h2>
-            <p className={`${styles.contactLead} ${styles.textReveal}`}>{t.contactText}</p>
+      <section
+        id="projects"
+        className={`${styles.work} ${styles.container}`}
+        aria-labelledby="work-title"
+        tabIndex={-1}
+      >
+        <div className={styles.sectionHeader}>
+          <div>
+            <p className={styles.eyebrow}>
+              01 / {pt ? 'DO CÓDIGO PARA O MUNDO' : 'FROM CODE TO THE WORLD'}
+            </p>
+            <h2 id="work-title">
+              {pt ? 'Trabalho' : 'Selected'}
+              <br />
+              <em>{pt ? 'selecionado' : 'work'}</em>
+              <sup>({String(staticProjects.length).padStart(2, '0')})</sup>
+            </h2>
           </div>
+          <p className={styles.sectionIntro}>
+            {pt
+              ? 'Cada projeto é uma forma diferente de ligar tecnologia, identidade e pessoas.'
+              : 'Every project is a different way to connect technology, identity and people.'}
+            <span>
+              {pt
+                ? 'Uma seleção do que tenho construído.'
+                : 'A selection of what I’ve been building.'}
+            </span>
+          </p>
+        </div>
+        <div className={styles.projectStack}>
+          {staticProjects.map((project, index) => (
+            <ProjectCard key={project.id} project={project} index={index} />
+          ))}
+        </div>
+        <a
+          className={styles.moreWork}
+          href="https://github.com/Dinis1727"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span>{pt ? 'Há mais código por aqui.' : 'There’s more code over here.'}</span>
+          <span>
+            {pt ? 'Explorar GitHub' : 'Explore GitHub'}
+            <ArrowUpRight size={20} aria-hidden="true" />
+          </span>
+        </a>
+      </section>
 
-          <div className={styles.contactCardGrid}>
-            <article className={`${styles.contactCard} ${styles.textReveal}`}>
-              <span className={styles.contactIconBox} aria-hidden>
-                <Mail size={20} />
-              </span>
-              <p className={styles.contactCardLabel}>{t.contactEmailLabel}</p>
-              <a href={`mailto:${contactEmail}`} className={styles.contactMainLink}>
-                {contactEmail}
-              </a>
-              <p className={styles.contactCardText}>{t.contactEmailHint}</p>
-              <a href={`mailto:${contactEmail}`} className={styles.contactAction}>
-                <span>{t.contactEmailAction}</span>
-                <ArrowRight size={16} />
-              </a>
-            </article>
-
-            <article className={`${styles.contactCard} ${styles.textReveal}`}>
-              <span className={styles.contactIconBox} aria-hidden>
-                <Download size={20} />
-              </span>
-              <p className={styles.contactCardLabel}>{t.contactCvLabel}</p>
-              <a href="/Dinis-Felix-CV.pdf" target="_blank" rel="noopener noreferrer" className={styles.contactMainLink}>
-                {t.contactCvTitle}
-              </a>
-              <p className={styles.contactCardText}>{t.contactCvHint}</p>
-              <a
-                href="/Dinis-Felix-CV.pdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.contactAction}
-              >
-                <span>{t.contactCvAction}</span>
-                <ArrowRight size={16} />
-              </a>
-            </article>
+      <section
+        id="about"
+        className={`${styles.about} ${styles.container}`}
+        aria-labelledby="about-title"
+        tabIndex={-1}
+      >
+        <div id="about-lead" className={styles.aboutIntro}>
+          <p className={styles.eyebrow}>02 / {pt ? 'POR TRÁS DO ECRÃ' : 'BEHIND THE SCREEN'}</p>
+          <div>
+            <h2 id="about-title">
+              {pt ? 'Penso na experiência.' : 'I think about the experience.'}
+              <br />
+              <em>{pt ? 'Construo a estrutura.' : 'I build the structure.'}</em>
+            </h2>
+            <div className={styles.aboutBody}>
+              <p>
+                {pt
+                  ? 'Gosto de perceber como as coisas funcionam. E de as fazer funcionar melhor. Trabalho entre o frontend e o backend, a transformar ideias em aplicações web completas.'
+                  : 'I like understanding how things work. And making them work better. I work between frontend and backend, turning ideas into complete web applications.'}
+              </p>
+              <p>
+                {pt
+                  ? 'O meu foco está em interfaces claras, arquitetura cuidada e código que se consegue manter. A tecnologia faz sentido quando responde a uma necessidade real.'
+                  : 'My focus is on clear interfaces, thoughtful architecture and maintainable code. Technology makes sense when it meets a real need.'}
+              </p>
+            </div>
           </div>
-
-          <div className={`${styles.contactPhoneWrap} ${styles.textReveal}`}>
-            <a href={`tel:${contactPhone.replace(/\s+/g, '')}`} className={styles.contactPhoneChip}>
-              <Phone size={15} />
-              <span>{contactPhone}</span>
+        </div>
+        <div className={styles.background}>
+          <div className={styles.backgroundNote}>
+            <span className={styles.noteSymbol} aria-hidden="true">
+              ↗
+            </span>
+            <p>
+              {pt ? 'Curioso por natureza.' : 'Curious by nature.'}
+              <br />
+              <em>{pt ? 'Developer por escolha.' : 'Developer by choice.'}</em>
+            </p>
+          </div>
+          <div className={styles.backgroundDetails}>
+            <div>
+              <span className={styles.smallLabel}>{pt ? 'FORMAÇÃO' : 'EDUCATION'}</span>
+              <h3>{pt ? 'Engenharia Informática' : 'Computer Engineering'}</h3>
+              <p>Instituto Superior de Engenharia do Porto - ISEP · 2023–2026</p>
+            </div>
+            <div>
+              <span className={styles.smallLabel}>{pt ? 'EXPERIÊNCIA' : 'EXPERIENCE'}</span>
+              <div className={styles.experienceEntry}>
+                <h3>Ifthen Software</h3>
+                <p>
+                  {pt
+                    ? 'Estágio em desenvolvimento de software · fev.–jun. 2026'
+                    : 'Software development internship · Feb–Jun 2026'}
+                </p>
+                <p>
+                  {pt
+                    ? 'Desenvolvimento de aplicações Android e iOS em Kotlin e Swift, e integração de APIs REST em C# com SQL Server para a plataforma Ifprotec.'
+                    : 'Android and iOS development with Kotlin and Swift, and C# REST API integration with SQL Server for the Ifprotec platform.'}
+                </p>
+              </div>
+              <div className={styles.experienceEntry}>
+                <h3>{pt ? 'Projetos por iniciativa própria' : 'Self-initiated projects'}</h3>
+                <p>{pt ? 'Desenvolvimento web full stack' : 'Full stack web development'}</p>
+                <p>
+                  {pt
+                    ? 'Conceção e desenvolvimento de projetos como o menu digital do Oxalá e a plataforma Masterfork, com interfaces responsivas, integração de APIs, bases de dados e gestão de conteúdos.'
+                    : 'Design and development of projects such as the Oxalá digital menu and the Masterfork platform, with responsive interfaces, API integration, databases and content management.'}
+                </p>
+              </div>
+            </div>
+            <a href={cvUrl} target="_blank" rel="noopener noreferrer" className={styles.textLink}>
+              {pt ? 'Conhecer o meu percurso' : 'Explore my background'}
+              <Download size={17} aria-hidden="true" />
             </a>
           </div>
         </div>
+        <Toolbox />
       </section>
-    </div>
+      <Contact />
+    </>
   )
 }

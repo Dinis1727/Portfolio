@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "viewports": [
+    1440,
+    1024,
+    768,
+    390,
+    320
+  ],
+  "webgl": true,
+  "keyboard": true,
+  "touch": true,
+  "reducedMotion": true,
+  "paused": true,
+  "fallback": true,
+  "contextLoss": true,
+  "axeViolations": 0,
+  "errors": [],
+  "completed": "2026-10-31T16:42:46.653Z"
+}

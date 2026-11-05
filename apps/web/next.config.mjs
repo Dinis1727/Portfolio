@@ -2,6 +2,8 @@
 const nextConfig = {
   reactStrictMode: true,
   swcMinify: true,
+  // Static hosting serves the exported files without a running Node.js service.
+  ...(process.env.NEXT_STATIC_EXPORT === '1' ? { output: 'export' } : {}),
 
   // Otimização de imagens (ideal para portfólio)
   images: {
@@ -18,14 +20,8 @@ const nextConfig = {
     formats: ['image/avif', 'image/webp'],
   },
 
-  // Garante builds consistentes e sem warnings antigos
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
-
-  typescript: {
-    ignoreBuildErrors: true,
-  },
+  // Type errors must fail the production build.
+  typescript: { ignoreBuildErrors: false },
 
   // Otimização de headers HTTP
   compress: true,
@@ -33,6 +29,6 @@ const nextConfig = {
 
   // Mantem config estavel em producao
   experimental: {},
-};
+}
 
-export default nextConfig;
+export default nextConfig

@@ -1,0 +1,10 @@
+# Free static hosting: only the portfolio is deployed; no API or database is created.
+services:
+  - type: web
+    name: portfolio-static
+    runtime: static
+    buildCommand: pnpm install --frozen-lockfile --filter web... && pnpm --filter web build:static
+    staticPublishPath: apps/web/out
+    envVars:
+      - key: NEXT_PUBLIC_FORMSPREE_ENDPOINT
+        value: https://formspree.io/f/xaeepgya

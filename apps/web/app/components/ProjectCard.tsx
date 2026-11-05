@@ -1,76 +1,204 @@
 'use client'
 
-import Link from 'next/link'
-import { useEffect, useState } from 'react'
+import Image from './PortfolioImage'
+import { ArrowUpRight, Plus, Smartphone } from 'lucide-react'
+import type { CSSProperties } from 'react'
+import type { StaticProject } from '../data/projects'
+import { usePreferences } from './Preferences'
+import styles from '../page.module.css'
 
-interface ProjectCardProps {
-  title: string
-  description: string
-  tags: string[]
-  demoUrl?: string
-  className?: string
-}
+function ProjectVisual({ project }: { project: StaticProject }) {
+  const { locale } = usePreferences()
+  const pt = locale === 'pt'
 
-type Locale = 'pt' | 'en'
-type ThemeMode = 'dark' | 'light'
+  if (project.visual === 'oxala')
+    return (
+      <div className={`${styles.projectArt} ${styles.oxalaArt}`}>
+        <span className={styles.artIndex} aria-hidden="true">
+          01 / OXALÁ
+        </span>
+        <div className={styles.oxalaBrowser}>
+          <div className={styles.browserChrome} aria-hidden="true">
+            <span />
+            <span />
+            <span />
+            <i>Oxalá · Restaurante</i>
+          </div>
+          <div className={styles.oxalaScreen}>
+            <div className={styles.oxalaNav} aria-hidden="true">
+              <b>OXALÁ</b>
+              <span>EMENTA &nbsp; CARTA DE VINHOS</span>
+            </div>
+            <div className={styles.oxalaImage}>
+              <Image
+                src="/images/oxala-interior.webp"
+                alt={
+                  pt
+                    ? 'Identidade do Restaurante Oxalá com cavalos-marinhos dourados sobre o interior do restaurante'
+                    : 'Restaurante Oxalá identity with golden seahorses over its interior'
+                }
+                fill
+                sizes="(max-width: 600px) 85vw, (max-width: 1100px) 75vw, 850px"
+              />
+            </div>
+            <p aria-hidden="true">
+              {pt ? 'Uma experiência para saborear.' : 'An experience to savour.'}
+            </p>
+          </div>
+        </div>
+        <div className={styles.menuMockup} aria-hidden="true">
+          <span className={styles.phoneNotch} />
+          <span className={styles.menuBrand}>OXALÁ</span>
+          <span className={styles.menuCaption}>RESTAURANTE</span>
+          <span className={styles.menuHeading}>À sua mesa.</span>
+          <span className={styles.menuLine}>
+            Ementa <ArrowUpRight size={14} />
+          </span>
+          <span className={styles.menuLine}>
+            Carta de vinhos <ArrowUpRight size={14} />
+          </span>
+          <span className={styles.menuLanguages}>PT &nbsp; EN &nbsp; FR &nbsp; ES</span>
+        </div>
+        <span className={styles.artCaption} aria-hidden="true">
+          WEB DEVELOPMENT / SANITY CMS
+        </span>
+      </div>
+    )
 
-export default function ProjectCard({ title, description, tags, demoUrl, className }: ProjectCardProps) {
-  const [locale, setLocale] = useState<Locale>('pt')
-  const [theme, setTheme] = useState<ThemeMode>('dark')
-
-  useEffect(() => {
-    const storedLocale = (localStorage.getItem('portfolio:language') as Locale | null) ?? 'pt'
-    const storedTheme = (localStorage.getItem('portfolio:theme') as ThemeMode | null) ?? 'dark'
-    setLocale(storedLocale)
-    setTheme(storedTheme)
-
-    const onSettingsChanged = (event: Event) => {
-      const detail = (event as CustomEvent<{ language?: Locale; theme?: ThemeMode }>).detail
-      if (detail?.language) setLocale(detail.language)
-      if (detail?.theme) setTheme(detail.theme)
-    }
-
-    window.addEventListener('portfolio:settings-changed', onSettingsChanged)
-    return () => window.removeEventListener('portfolio:settings-changed', onSettingsChanged)
-  }, [])
-
-  const isLight = theme === 'light'
+  if (project.visual === 'masterfork')
+    return (
+      <div className={`${styles.projectArt} ${styles.masterforkArt}`}>
+        <span className={styles.artIndex} aria-hidden="true">
+          02 / MASTERFORK
+        </span>
+        <div className={styles.masterforkBrowser}>
+          <div className={styles.browserChrome} aria-hidden="true">
+            <span />
+            <span />
+            <span />
+            <i>Masterfork · Masterbeer</i>
+          </div>
+          <div className={styles.masterforkNav} aria-hidden="true">
+            <b>
+              masterfork<span>®</span>
+            </b>
+            <span>SERVIÇOS &nbsp; FORMAÇÃO &nbsp; MASTERBEER</span>
+          </div>
+          <div className={styles.masterforkImage}>
+            <Image
+              src="/images/masterfork-brand.webp"
+              alt={
+                pt
+                  ? 'Imagem original da Masterbeer com as cervejas Ruiva, Loira e Preta e a identidade Masterfork'
+                  : 'Original Masterbeer image featuring Ruiva, Loira and Preta beers with the Masterfork identity'
+              }
+              fill
+              sizes="(max-width: 600px) 90vw, (max-width: 1100px) 75vw, 850px"
+            />
+          </div>
+        </div>
+        <div className={styles.beerPhoto}>
+          <Image
+            src="/images/masterbeer-loira.webp"
+            alt={
+              pt
+                ? 'Duas garrafas de Masterbeer num brinde'
+                : 'Two Masterbeer bottles raised in a toast'
+            }
+            fill
+            sizes="(max-width: 600px) 30vw, 240px"
+          />
+        </div>
+        <span className={styles.artCaption} aria-hidden="true">
+          FULL STACK / NEXT.JS + NODE.JS
+        </span>
+      </div>
+    )
 
   return (
+    <div className={`${styles.projectArt} ${styles.ifprotecArt}`}>
+      <Image
+        src="/images/ifprotec-cover.webp"
+        alt={
+          pt
+            ? 'Capa ilustrativa de Ifprotec Mobile, com dois telemóveis a apresentar o início de sessão e os módulos da aplicação'
+            : 'Illustrative Ifprotec Mobile cover, with two phones showing the login screen and application modules'
+        }
+        fill
+        sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1585px) 91vw, 1440px"
+        className={styles.ifprotecCover}
+      />
+    </div>
+  )
+}
+
+export default function ProjectCard({ project, index }: { project: StaticProject; index: number }) {
+  const { locale } = usePreferences()
+  const pt = locale === 'pt'
+  return (
     <article
-      className={`rounded-2xl border p-6 transition ${
-        isLight
-          ? 'border-[#d1d5db] bg-[#eceff3] hover:border-[#b0b8c4]'
-          : 'border-slate-700 bg-slate-900/60 hover:border-indigo-400'
-      } ${className ?? ''}`}
+      id={project.id}
+      className={styles.projectCard}
+      style={{ '--card-index': index } as CSSProperties}
+      aria-labelledby={`${project.id}-title`}
     >
-      <div className="flex items-center justify-between mb-3">
-        <h3 className={`text-lg font-semibold ${isLight ? 'text-slate-800' : 'text-slate-100'}`}>{title}</h3>
-        {demoUrl && (
-          <Link
-            href={demoUrl}
+      <div className={styles.projectTopline}>
+        <span>0{index + 1}</span>
+        <span>{project.category[locale]}</span>
+        <span>{pt ? 'Projeto selecionado' : 'Selected project'}</span>
+      </div>
+      <ProjectVisual project={project} />
+      <div className={styles.projectInfo}>
+        <div>
+          <h3 id={`${project.id}-title`}>{project.title}</h3>
+          <p>{project.description[locale]}</p>
+        </div>
+        {project.demoUrl ? (
+          <a
+            className={styles.projectSource}
+            href={project.demoUrl}
             target="_blank"
-            className={`text-sm font-medium transition ${isLight ? 'text-[#60a5fa] hover:text-[#06b6d4]' : 'text-indigo-400 hover:text-indigo-300'}`}
+            rel="noopener noreferrer"
+            aria-label={`${pt ? 'Ver código de' : 'View code for'} ${project.title} (GitHub)`}
           >
-            {locale === 'pt' ? 'Ver →' : 'View →'}
-          </Link>
+            <span>GitHub</span>
+            <ArrowUpRight size={22} aria-hidden="true" />
+          </a>
+        ) : (
+          <span className={styles.projectPlatform}>
+            <Smartphone size={18} aria-hidden="true" />
+            <span>Android & iOS</span>
+          </span>
         )}
       </div>
-
-      <p className={`text-sm mb-4 leading-relaxed text-justify ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>{description}</p>
-
-      <div className="flex flex-wrap gap-2">
-        {tags.map(tag => (
-          <span
-            key={tag}
-            className={`text-xs px-3 py-1 border rounded-full ${
-              isLight ? 'border-[#cbd5e1] bg-[#f8fafc] text-slate-600' : 'border-slate-700 text-slate-400'
-            }`}
-          >
-            {tag}
+      <details className={styles.projectDetails}>
+        <summary>
+          <span>{pt ? 'Por dentro do projeto' : 'Inside the project'}</span>
+          <span className={styles.detailHint}>
+            {pt ? 'Contexto, contributo e tecnologias' : 'Context, contribution & technologies'}
           </span>
-        ))}
-      </div>
+          <Plus size={19} aria-hidden="true" />
+        </summary>
+        <div className={styles.caseStudy}>
+          <div>
+            <h4>{pt ? 'O desafio' : 'The challenge'}</h4>
+            <p>{project.challenge[locale]}</p>
+          </div>
+          <div>
+            <h4>{pt ? 'O meu contributo' : 'My contribution'}</h4>
+            <p>{project.contribution[locale]}</p>
+          </div>
+          <div>
+            <h4>{pt ? 'O resultado' : 'The result'}</h4>
+            <p>{project.result[locale]}</p>
+          </div>
+          <ul className={styles.projectTags} aria-label={pt ? 'Tecnologias' : 'Technologies'}>
+            {project.tags.map((tag) => (
+              <li key={tag}>{tag}</li>
+            ))}
+          </ul>
+        </div>
+      </details>
     </article>
   )
 }

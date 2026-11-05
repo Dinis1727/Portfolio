@@ -1,283 +1,252 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { createPortal } from 'react-dom'
-
-type Locale = 'pt' | 'en'
-
-type ContactErrors = {
-  name?: string
-  email?: string
-  message?: string
-}
-
-const copy = {
-  pt: {
-    openButton: 'Contactar',
-    modalTitle: 'Enviar Mensagem',
-    success: 'Obrigado! Vou responder em breve.',
-    namePlaceholder: 'O teu nome',
-    emailPlaceholder: 'O teu email',
-    messagePlaceholder: 'A tua mensagem...',
-    submit: 'Enviar Mensagem',
-    sending: 'A enviar...',
-    requestNoLinks: 'Descreve o teu pedido sem links.',
-    failedRequest: 'Falha ao enviar mensagem. Tenta novamente.',
-    errors: {
-      nameRequired: 'Por favor, insere o teu nome.',
-      nameLettersOnly: 'O nome deve conter apenas letras.',
-      emailRequired: 'O email é obrigatório.',
-      emailInvalid: 'Por favor, insere um email válido.',
-      messageMin: 'A mensagem deve ter pelo menos 10 caracteres.',
-      messageLettersMin: 'A mensagem deve conter pelo menos 5 letras.',
-      messageNoLinks: 'Descreve o teu pedido sem links.',
-    },
-  },
-  en: {
-    openButton: 'Contact Me',
-    modalTitle: 'Send a Message',
-    success: 'Thanks! I will get back to you soon.',
-    namePlaceholder: 'Your name',
-    emailPlaceholder: 'Your email',
-    messagePlaceholder: 'Your message...',
-    submit: 'Send Message',
-    sending: 'Sending...',
-    requestNoLinks: 'Please describe your request without links.',
-    failedRequest: 'Failed to send message. Please try again.',
-    errors: {
-      nameRequired: 'Please enter your name.',
-      nameLettersOnly: 'Name must contain only letters.',
-      emailRequired: 'Email is required.',
-      emailInvalid: 'Please enter a valid email address.',
-      messageMin: 'Message should be at least 10 characters.',
-      messageLettersMin: 'Message must contain at least 5 letters.',
-      messageNoLinks: 'Please describe your request without links.',
-    },
-  },
-} as const
+import { ArrowUpRight, Check, Copy, Send } from 'lucide-react'
+import { usePreferences } from './Preferences'
+import { contactEmail, contactPhone, cvUrl, socialLinks, contactFormEndpoint } from '../data/site'
+import styles from '../page.module.css'
 
 export default function Contact() {
-  const [isOpen, setIsOpen] = useState(false)
-  const [ok, setOk] = useState(false)
-  const [loading, setLoading] = useState(false)
-  const [errors, setErrors] = useState<ContactErrors>({})
-  const [mounted, setMounted] = useState(false)
-  const [locale, setLocale] = useState<Locale>('pt')
-  const scrollLockRef = useRef(0)
+  const { locale } = usePreferences()
+  const pt = locale === 'pt'
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'manual'>('idle')
+  const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error' | 'limited'>('idle')
+  const sending = useRef(false)
+  const timer = useRef<ReturnType<typeof setTimeout>>()
+  const manualEmail = useRef<HTMLInputElement>(null)
 
-  const t = copy[locale]
-
-  useEffect(() => setMounted(true), [])
-
+  useEffect(() => () => clearTimeout(timer.current), [])
   useEffect(() => {
-    const storedLocale = (localStorage.getItem('portfolio:language') as Locale | null) ?? 'pt'
-    setLocale(storedLocale)
-
-    const onSettingsChanged = (event: Event) => {
-      const detail = (event as CustomEvent<{ language?: Locale }>).detail
-      if (detail?.language) setLocale(detail.language)
+    if (copyState === 'manual') {
+      manualEmail.current?.focus()
+      manualEmail.current?.select()
     }
+  }, [copyState])
 
-    window.addEventListener('portfolio:settings-changed', onSettingsChanged)
-    return () => window.removeEventListener('portfolio:settings-changed', onSettingsChanged)
-  }, [])
-
-  useEffect(() => {
-    if (!mounted) return
-    const body = document.body
-
-    if (isOpen) {
-      scrollLockRef.current = window.scrollY
-      body.style.top = `-${scrollLockRef.current}px`
-      body.style.position = 'fixed'
-      body.style.width = '100%'
-    } else {
-      body.style.position = ''
-      body.style.top = ''
-      body.style.width = ''
-      window.scrollTo(0, scrollLockRef.current)
-    }
-
-    return () => {
-      body.style.position = ''
-      body.style.top = ''
-      body.style.width = ''
-    }
-  }, [isOpen, mounted])
-
-  const clearError = (field: keyof ContactErrors) =>
-    setErrors(prev => {
-      const updated = { ...prev }
-      delete updated[field]
-      return updated
-    })
-
-  const closeModal = () => {
-    scrollLockRef.current = 0
-    setIsOpen(false)
-    setOk(false)
-    if (typeof window !== 'undefined') {
-      window.history.replaceState(null, '', window.location.pathname + window.location.search)
-      window.scrollTo({ top: 0, behavior: 'smooth' })
+  async function copyEmail() {
+    clearTimeout(timer.current)
+    try {
+      await navigator.clipboard.writeText(contactEmail)
+      setCopyState('copied')
+      timer.current = setTimeout(() => setCopyState('idle'), 3000)
+    } catch {
+      setCopyState('manual')
     }
   }
 
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault()
-    const formElement = e.currentTarget
-    const form = new FormData(formElement)
-
-    const name = (form.get('name') as string)?.trim()
-    const email = (form.get('email') as string)?.trim()
-    const message = (form.get('message') as string)?.trim()
-
-    const newErrors: ContactErrors = {}
-    if (!name || name.length < 2) {
-      newErrors.name = t.errors.nameRequired
-    } else if (!/^[A-Za-zÀ-ÖØ-öø-ÿ' -]+$/.test(name)) {
-      newErrors.name = t.errors.nameLettersOnly
+  async function sendMessage(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (sending.current) return
+    const form = event.currentTarget
+    const data = new FormData(form)
+    for (const field of ['name', 'email', 'message']) {
+      data.set(field, String(data.get(field) || '').trim())
     }
-
-    if (!email) {
-      newErrors.email = t.errors.emailRequired
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      newErrors.email = t.errors.emailInvalid
-    }
-
-    if (!message || message.length < 10) {
-      newErrors.message = t.errors.messageMin
-    } else if ((message.match(/[A-Za-zÀ-ÖØ-öø-ÿ]/g) ?? []).length < 5) {
-      newErrors.message = t.errors.messageLettersMin
-    } else if (/https?:\/\//i.test(message)) {
-      newErrors.message = t.errors.messageNoLinks
-    }
-
-    if (Object.keys(newErrors).length) {
-      setErrors(newErrors)
-      return
-    }
-
-    setLoading(true)
-    setErrors({})
-
+    sending.current = true
+    setStatus('sending')
     try {
-      await fetch((process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000') + '/contact', {
+      if (!/^https:\/\/formspree\.io\/f\/[a-z0-9]+\/?$/i.test(contactFormEndpoint)) {
+        throw new Error('Invalid Formspree endpoint')
+      }
+      const response = await fetch(contactFormEndpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, email, message }),
+        headers: { Accept: 'application/json' },
+        body: data,
+        redirect: 'error',
+        signal: AbortSignal.timeout(12000),
       })
-      setOk(true)
-      formElement.reset()
-      setTimeout(() => {
-        closeModal()
-      }, 2000)
-    } catch (err) {
-      console.error('Failed to send message:', err)
-      alert(t.failedRequest)
+      if (response.status === 429) {
+        setStatus('limited')
+        return
+      }
+      if (!response.ok) throw new Error('Contact request failed')
+      setStatus('success')
+      form.reset()
+    } catch {
+      setStatus('error')
     } finally {
-      setLoading(false)
+      sending.current = false
     }
   }
 
   return (
-    <>
-      <button
-        onClick={() => setIsOpen(true)}
-        className="border border-slate-600 hover:border-indigo-400 text-slate-300 hover:text-indigo-300 px-4 py-2 rounded-lg transition"
-      >
-        {t.openButton}
-      </button>
-
-      {mounted && isOpen
-        ? createPortal(
-            <div
-              className="fixed inset-0 z-[60] flex items-center justify-center bg-black/60 backdrop-blur-sm animate-fadeIn px-4"
-              onClick={closeModal}
+    <section id="contact" className={styles.contact} aria-labelledby="contact-title" tabIndex={-1}>
+      <div className={styles.container}>
+        <div className={styles.contactTop}>
+          <span className={styles.eyebrow}>
+            03 / {pt ? 'A PRÓXIMA CONVERSA' : 'THE NEXT CONVERSATION'}
+          </span>
+          <ArrowUpRight size={32} aria-hidden="true" />
+        </div>
+        <div className={styles.contactHeading}>
+          <h2 id="contact-title">
+            {pt ? 'Boas ideias' : 'Good ideas'}
+            <br />
+            <em>{pt ? 'merecem ganhar vida.' : 'deserve to come to life.'}</em>
+          </h2>
+          <p>
+            {pt
+              ? 'Tens um projeto em mente ou uma oportunidade para partilhar? Vamos conversar.'
+              : 'Have a project in mind or an opportunity to share? Let’s talk.'}
+          </p>
+        </div>
+        <div className={styles.emailRow}>
+          <a href={`mailto:${contactEmail}`} className={styles.emailLink}>
+            {contactEmail}
+            <ArrowUpRight aria-hidden="true" />
+          </a>
+          <button type="button" className={styles.copyButton} onClick={copyEmail}>
+            <span
+              className={`${styles.copyIcon} ${copyState === 'copied' ? styles.isCopied : ''}`}
+              aria-hidden="true"
             >
-              <div
-                className="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl p-8 w-full max-w-md relative animate-scaleIn"
-                onClick={e => e.stopPropagation()}
-              >
-                <button
-                  onClick={closeModal}
-                  className="absolute top-3 right-3 text-slate-400 hover:text-slate-200 text-xl"
-                >
-                  ✕
-                </button>
-
-                <h2 className="text-xl font-semibold text-slate-100 mb-4">{t.modalTitle}</h2>
-
-                {ok ? (
-                  <p className="text-emerald-500 text-sm">{t.success}</p>
-                ) : (
-                  <form onSubmit={handleSubmit} className="grid gap-4">
-                    <div className="space-y-1">
-                      <input
-                        name="name"
-                        placeholder={t.namePlaceholder}
-                        className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-slate-200 focus:border-indigo-400 focus:outline-none"
-                        aria-invalid={Boolean(errors.name)}
-                        aria-describedby={errors.name ? 'contact-name-error' : undefined}
-                        onChange={() => clearError('name')}
-                        required
-                      />
-                      {errors.name && (
-                        <p id="contact-name-error" className="text-sm text-rose-400">
-                          {errors.name}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="space-y-1">
-                      <input
-                        name="email"
-                        type="email"
-                        placeholder={t.emailPlaceholder}
-                        className="w-full rounded-lg border border-slate-700 bg-slate-800 p-3 text-slate-200 focus:border-indigo-400 focus:outline-none"
-                        aria-invalid={Boolean(errors.email)}
-                        aria-describedby={errors.email ? 'contact-email-error' : undefined}
-                        onChange={() => clearError('email')}
-                        required
-                      />
-                      {errors.email && (
-                        <p id="contact-email-error" className="text-sm text-rose-400">
-                          {errors.email}
-                        </p>
-                      )}
-                    </div>
-
-                    <div className="space-y-1">
-                      <textarea
-                        name="message"
-                        rows={4}
-                        placeholder={t.messagePlaceholder}
-                        className="w-full min-h-[140px] max-h-[220px] resize-none rounded-lg border border-slate-700 bg-slate-800 p-3 text-slate-200 focus:border-indigo-400 focus:outline-none"
-                        aria-invalid={Boolean(errors.message)}
-                        aria-describedby={errors.message ? 'contact-message-error' : undefined}
-                        onChange={() => clearError('message')}
-                        required
-                      />
-                      {errors.message && (
-                        <p id="contact-message-error" className="text-sm text-rose-400">
-                          {errors.message}
-                        </p>
-                      )}
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={loading}
-                      className="bg-indigo-500 hover:bg-indigo-600 text-white font-medium px-4 py-2 rounded-lg transition disabled:opacity-50"
-                    >
-                      {loading ? t.sending : t.submit}
-                    </button>
-                  </form>
-                )}
-              </div>
-            </div>,
-            document.body,
-          )
-        : null}
-    </>
+              <Copy size={17} />
+              <Check size={18} />
+            </span>
+            <span>
+              {copyState === 'copied'
+                ? pt
+                  ? 'Copiado!'
+                  : 'Copied!'
+                : pt
+                  ? 'Copiar email'
+                  : 'Copy email'}
+            </span>
+          </button>
+        </div>
+        <div className={styles.copyFeedback} role="status" aria-live="polite">
+          {copyState === 'copied' &&
+            (pt ? 'Email copiado para a área de transferência.' : 'Email copied to clipboard.')}
+          {copyState === 'manual' && (
+            <>
+              <span>{pt ? 'Seleciona e copia o email:' : 'Select and copy the email:'}</span>
+              <input
+                ref={manualEmail}
+                readOnly
+                value={contactEmail}
+                aria-label={pt ? 'Email para copiar manualmente' : 'Email to copy manually'}
+                onFocus={(event) => event.target.select()}
+              />
+            </>
+          )}
+        </div>
+        <div className={styles.contactLinks}>
+          <div>
+            {socialLinks.map((link) => (
+              <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer">
+                {link.label}
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+          <a href={`tel:${contactPhone.replace(/\s/g, '')}`}>{contactPhone}</a>
+          <a href={cvUrl} target="_blank" rel="noopener noreferrer">
+            {pt ? 'Descarregar CV' : 'Download CV'}
+            <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+        </div>
+        <details className={styles.contactFormDisclosure}>
+          <summary>
+            {pt ? 'Preferes deixar uma mensagem por aqui?' : 'Prefer to leave a message here?'}
+            <Send size={16} aria-hidden="true" />
+          </summary>
+          <form
+            onSubmit={sendMessage}
+            className={styles.contactForm}
+            action={contactFormEndpoint}
+            method="POST"
+            aria-busy={status === 'sending'}
+          >
+            <input
+              type="hidden"
+              name="subject"
+              value={
+                pt
+                  ? 'Novo contacto — Portefólio Dinis Félix'
+                  : 'New contact — Dinis Félix portfolio'
+              }
+            />
+            <div hidden aria-hidden="true">
+              <label htmlFor="contact-website">Website</label>
+              <input
+                id="contact-website"
+                name="_gotcha"
+                type="text"
+                autoComplete="off"
+                tabIndex={-1}
+              />
+            </div>
+            <div>
+              <label htmlFor="contact-name">{pt ? 'Nome' : 'Name'}</label>
+              <input
+                id="contact-name"
+                name="name"
+                autoComplete="name"
+                required
+                minLength={2}
+                maxLength={100}
+              />
+            </div>
+            <div>
+              <label htmlFor="contact-email">Email</label>
+              <input
+                id="contact-email"
+                type="email"
+                name="email"
+                autoComplete="email"
+                required
+                maxLength={254}
+              />
+            </div>
+            <div className={styles.messageField}>
+              <label htmlFor="contact-message">{pt ? 'Mensagem' : 'Message'}</label>
+              <textarea
+                id="contact-message"
+                name="message"
+                required
+                minLength={10}
+                maxLength={5000}
+                rows={4}
+              />
+            </div>
+            <button type="submit" disabled={status === 'sending'} className={styles.sendButton}>
+              {status === 'sending'
+                ? pt
+                  ? 'A enviar…'
+                  : 'Sending…'
+                : pt
+                  ? 'Enviar mensagem'
+                  : 'Send message'}
+              <ArrowUpRight size={18} aria-hidden="true" />
+            </button>
+            <p role="status" className={styles.formStatus}>
+              {status === 'success'
+                ? pt
+                  ? 'Mensagem enviada. Obrigado pelo contacto!'
+                  : 'Message sent. Thanks for getting in touch!'
+                : status === 'limited'
+                  ? pt
+                    ? 'O envio está temporariamente indisponível. Usa o email acima.'
+                    : 'Sending is temporarily unavailable. Please use the email above.'
+                  : status === 'error'
+                    ? pt
+                      ? 'Não foi possível enviar. Tenta novamente ou usa o email acima.'
+                      : 'Could not send your message. Please try again or use the email above.'
+                    : ''}
+            </p>
+          </form>
+        </details>
+        <footer className={styles.footer}>
+          <a href="#home">
+            Dinis Félix<span>© {new Date().getFullYear()}</span>
+          </a>
+          <span>{pt ? 'Feito com código e intenção.' : 'Made with code and intention.'}</span>
+          <a href="#home">
+            {pt ? 'Voltar ao início' : 'Back to top'}
+            <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+        </footer>
+      </div>
+    </section>
   )
 }

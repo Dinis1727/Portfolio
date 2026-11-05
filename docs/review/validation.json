@@ -1,0 +1,38 @@
+{
+  "audits": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "errors": [],
+  "completed": "2026-10-31T15:33:35.420Z",
+  "environment": "Chromium, Next.js production build, Linux review copy",
+  "viewports": [
+    [
+      1440,
+      1000
+    ],
+    [
+      768,
+      1024
+    ],
+    [
+      390,
+      844
+    ],
+    [
+      320,
+      740
+    ]
+  ],
+  "sourceComparison": "Identical application files, excluding whitespace",
+  "revisionChecks": {
+    "originalLogo": true,
+    "typingDeletingCyclingPauseResume": true,
+    "socialRail": true,
+    "technologyIcons": true,
+    "ifprotecReplacesPortfolio": true,
+    "reducedMotion": true
+  }
+}
