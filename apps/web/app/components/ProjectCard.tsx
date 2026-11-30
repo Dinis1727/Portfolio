@@ -2,7 +2,7 @@
 
 import Image from './PortfolioImage'
 import { ArrowUpRight, Plus, Smartphone } from 'lucide-react'
-import type { CSSProperties } from 'react'
+import { useEffect, useRef, type CSSProperties } from 'react'
 import type { StaticProject } from '../data/projects'
 import { usePreferences } from './Preferences'
 import styles from '../page.module.css'
@@ -135,8 +135,47 @@ function ProjectVisual({ project }: { project: StaticProject }) {
 export default function ProjectCard({ project, index }: { project: StaticProject; index: number }) {
   const { locale } = usePreferences()
   const pt = locale === 'pt'
+  const card = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const element = card.current
+    if (!element) return
+
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let frame = 0
+
+    const update = () => {
+      frame = 0
+      if (motion.matches) {
+        element.style.removeProperty('--card-scale')
+        return
+      }
+
+      const top = element.getBoundingClientRect().top
+      const progress = Math.min(1, Math.max(0, (window.innerHeight - top) / Math.max(1, window.innerHeight - 110)))
+      element.style.setProperty('--card-scale', String(0.92 + progress * 0.08))
+    }
+
+    const scheduleUpdate = () => {
+      if (!frame) frame = window.requestAnimationFrame(update)
+    }
+
+    update()
+    window.addEventListener('scroll', scheduleUpdate, { passive: true })
+    window.addEventListener('resize', scheduleUpdate)
+    motion.addEventListener('change', scheduleUpdate)
+    return () => {
+      window.cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', scheduleUpdate)
+      window.removeEventListener('resize', scheduleUpdate)
+      motion.removeEventListener('change', scheduleUpdate)
+      element.style.removeProperty('--card-scale')
+    }
+  }, [])
+
   return (
     <article
+      ref={card}
       id={project.id}
       className={styles.projectCard}
       style={{ '--card-index': index } as CSSProperties}

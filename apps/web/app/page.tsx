@@ -63,10 +63,6 @@ export default function Home() {
                 {pt ? 'Explorar projetos' : 'Explore my work'}
                 <ArrowDown size={17} aria-hidden="true" />
               </a>
-              <a href="#contact" className={styles.textLink}>
-                {pt ? 'Vamos conversar' : 'Let’s talk'}
-                <ArrowUpRight size={17} aria-hidden="true" />
-              </a>
             </div>
           </div>
           <div className={styles.portraitComposition}>
@@ -159,18 +155,6 @@ export default function Home() {
             <ProjectCard key={project.id} project={project} index={index} />
           ))}
         </div>
-        <a
-          className={styles.moreWork}
-          href="https://github.com/Dinis1727"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span>{pt ? 'Há mais código por aqui.' : 'There’s more code over here.'}</span>
-          <span>
-            {pt ? 'Explorar GitHub' : 'Explore GitHub'}
-            <ArrowUpRight size={20} aria-hidden="true" />
-          </span>
-        </a>
       </section>
 
       <section
@@ -183,20 +167,20 @@ export default function Home() {
           <p className={styles.eyebrow}>02 / {pt ? 'POR TRÁS DO ECRÃ' : 'BEHIND THE SCREEN'}</p>
           <div>
             <h2 id="about-title">
-              {pt ? 'Penso na experiência.' : 'I think about the experience.'}
+              {pt ? 'Simples de usar.' : 'Simple to use.'}
               <br />
-              <em>{pt ? 'Construo a estrutura.' : 'I build the structure.'}</em>
+              <em>{pt ? 'Bem pensado por dentro.' : 'Thoughtfully built underneath.'}</em>
             </h2>
             <div className={styles.aboutBody}>
               <p>
                 {pt
-                  ? 'Gosto de perceber como as coisas funcionam. E de as fazer funcionar melhor. Trabalho entre o frontend e o backend, a transformar ideias em aplicações web completas.'
-                  : 'I like understanding how things work. And making them work better. I work between frontend and backend, turning ideas into complete web applications.'}
+                  ? 'Sou o Dinis, developer full stack. Crio aplicações web de ponta a ponta: da interface com que interages à lógica e aos dados que a fazem funcionar.'
+                  : 'I’m Dinis, a full stack developer. I build web applications from end to end: from the interface you interact with to the logic and data that make it work.'}
               </p>
               <p>
                 {pt
-                  ? 'O meu foco está em interfaces claras, arquitetura cuidada e código que se consegue manter. A tecnologia faz sentido quando responde a uma necessidade real.'
-                  : 'My focus is on clear interfaces, thoughtful architecture and maintainable code. Technology makes sense when it meets a real need.'}
+                  ? 'Gosto de perceber o problema antes de escrever a primeira linha de código. Procuro soluções intuitivas para quem as usa, com uma estrutura clara para quem as mantém e faz evoluir.'
+                  : 'I like to understand the problem before writing the first line of code. I aim for solutions that feel intuitive to use, with a clear structure for the people who maintain and develop them.'}
               </p>
             </div>
           </div>

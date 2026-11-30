@@ -40,7 +40,9 @@ export const metadata: Metadata = {
     title: 'Dinis Félix - Full Stack Developer',
     images: ['/images/og-portfolio.png'],
   },
-  icons: { icon: '/icon.ico?v=5', shortcut: '/icon.ico?v=5', apple: '/icon.ico?v=5' },
+  // The file-based icon.svg follows the browser/system preference independently
+  // of the site's own theme. Keep the existing touch icon and legacy URL.
+  icons: { shortcut: '/icon.svg?v=6', apple: '/icon.ico?v=5' },
 }
 
 const person = {

@@ -1,10 +1,12 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Check, Copy, Send } from 'lucide-react'
+import { ArrowUpRight, Check, Copy, Download, Github, Instagram, Linkedin, Send } from 'lucide-react'
 import { usePreferences } from './Preferences'
-import { contactEmail, contactPhone, cvUrl, socialLinks, contactFormEndpoint } from '../data/site'
+import { contactEmail, cvUrl, socialLinks, contactFormEndpoint } from '../data/site'
 import styles from '../page.module.css'
+
+const socialIcons = { GitHub: Github, LinkedIn: Linkedin, Instagram }
 
 export default function Contact() {
   const { locale } = usePreferences()
@@ -78,164 +80,181 @@ export default function Contact() {
           </span>
           <ArrowUpRight size={32} aria-hidden="true" />
         </div>
-        <div className={styles.contactHeading}>
-          <h2 id="contact-title">
-            {pt ? 'Boas ideias' : 'Good ideas'}
-            <br />
-            <em>{pt ? 'merecem ganhar vida.' : 'deserve to come to life.'}</em>
-          </h2>
-          <p>
-            {pt
-              ? 'Tens um projeto em mente ou uma oportunidade para partilhar? Vamos conversar.'
-              : 'Have a project in mind or an opportunity to share? Let’s talk.'}
-          </p>
-        </div>
-        <div className={styles.emailRow}>
-          <a href={`mailto:${contactEmail}`} className={styles.emailLink}>
-            {contactEmail}
-            <ArrowUpRight aria-hidden="true" />
-          </a>
-          <button type="button" className={styles.copyButton} onClick={copyEmail}>
-            <span
-              className={`${styles.copyIcon} ${copyState === 'copied' ? styles.isCopied : ''}`}
-              aria-hidden="true"
-            >
-              <Copy size={17} />
-              <Check size={18} />
-            </span>
-            <span>
-              {copyState === 'copied'
-                ? pt
-                  ? 'Copiado!'
-                  : 'Copied!'
-                : pt
-                  ? 'Copiar email'
-                  : 'Copy email'}
-            </span>
-          </button>
-        </div>
-        <div className={styles.copyFeedback} role="status" aria-live="polite">
-          {copyState === 'copied' &&
-            (pt ? 'Email copiado para a área de transferência.' : 'Email copied to clipboard.')}
-          {copyState === 'manual' && (
-            <>
-              <span>{pt ? 'Seleciona e copia o email:' : 'Select and copy the email:'}</span>
-              <input
-                ref={manualEmail}
-                readOnly
-                value={contactEmail}
-                aria-label={pt ? 'Email para copiar manualmente' : 'Email to copy manually'}
-                onFocus={(event) => event.target.select()}
-              />
-            </>
-          )}
-        </div>
-        <div className={styles.contactLinks}>
-          <div>
-            {socialLinks.map((link) => (
-              <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer">
-                {link.label}
-                <ArrowUpRight size={16} aria-hidden="true" />
+        <div className={styles.contactGrid}>
+          <div className={styles.contactDirect}>
+            <div className={styles.contactHeading}>
+              <h2 id="contact-title">
+                {pt ? 'Vamos criar' : 'Let’s create'}
+                <br />
+                <em>{pt ? 'algo juntos.' : 'something together.'}</em>
+              </h2>
+              <p>
+                {pt
+                  ? 'Tens um projeto em mente ou uma oportunidade para partilhar? Vamos conversar.'
+                  : 'Have a project in mind or an opportunity to share? Let’s talk.'}
+              </p>
+            </div>
+            <p className={styles.contactLabel}>{pt ? 'CONTACTO DIRETO' : 'DIRECT CONTACT'}</p>
+            <div className={styles.emailRow}>
+              <a href={`mailto:${contactEmail}`} className={styles.emailLink}>
+                {contactEmail}
+                <ArrowUpRight aria-hidden="true" />
               </a>
-            ))}
+              <div className={styles.contactActions}>
+                <button type="button" className={styles.copyButton} onClick={copyEmail}>
+                  <span
+                    className={`${styles.copyIcon} ${copyState === 'copied' ? styles.isCopied : ''}`}
+                    aria-hidden="true"
+                  >
+                    <Copy size={17} />
+                    <Check size={18} />
+                  </span>
+                  <span>
+                    {copyState === 'copied'
+                      ? pt
+                        ? 'Copiado!'
+                        : 'Copied!'
+                      : pt
+                        ? 'Copiar email'
+                        : 'Copy email'}
+                  </span>
+                </button>
+                <a href={cvUrl} download className={styles.cvButton}>
+                  <Download size={18} aria-hidden="true" />
+                  {pt ? 'Descarregar CV' : 'Download CV'}
+                </a>
+              </div>
+            </div>
+            <div className={styles.copyFeedback} role="status" aria-live="polite">
+              {copyState === 'copied' &&
+                (pt ? 'Email copiado para a área de transferência.' : 'Email copied to clipboard.')}
+              {copyState === 'manual' && (
+                <>
+                  <span>{pt ? 'Seleciona e copia o email:' : 'Select and copy the email:'}</span>
+                  <input
+                    ref={manualEmail}
+                    readOnly
+                    value={contactEmail}
+                    aria-label={pt ? 'Email para copiar manualmente' : 'Email to copy manually'}
+                    onFocus={(event) => event.target.select()}
+                  />
+                </>
+              )}
+            </div>
+            <div className={styles.contactLinks}>
+              <div>
+                {socialLinks.map((link) => {
+                  const Icon = socialIcons[link.label as keyof typeof socialIcons]
+                  return (
+                    <a key={link.label} href={link.href} target="_blank" rel="noopener noreferrer">
+                      <Icon size={20} strokeWidth={1.6} aria-hidden="true" />
+                      {link.label}
+                      <ArrowUpRight size={16} aria-hidden="true" />
+                    </a>
+                  )
+                })}
+              </div>
+            </div>
           </div>
-          <a href={`tel:${contactPhone.replace(/\s/g, '')}`}>{contactPhone}</a>
-          <a href={cvUrl} target="_blank" rel="noopener noreferrer">
-            {pt ? 'Descarregar CV' : 'Download CV'}
-            <ArrowUpRight size={16} aria-hidden="true" />
-          </a>
-        </div>
-        <details className={styles.contactFormDisclosure}>
-          <summary>
-            {pt ? 'Preferes deixar uma mensagem por aqui?' : 'Prefer to leave a message here?'}
-            <Send size={16} aria-hidden="true" />
-          </summary>
-          <form
-            onSubmit={sendMessage}
-            className={styles.contactForm}
-            action={contactFormEndpoint}
-            method="POST"
-            aria-busy={status === 'sending'}
-          >
-            <input
-              type="hidden"
-              name="subject"
-              value={
-                pt
-                  ? 'Novo contacto — Portefólio Dinis Félix'
-                  : 'New contact — Dinis Félix portfolio'
-              }
-            />
-            <div hidden aria-hidden="true">
-              <label htmlFor="contact-website">Website</label>
+          <div className={styles.contactFormPanel}>
+            <div className={styles.contactFormHeading}>
+              <div>
+                <p className={styles.contactLabel}>{pt ? 'A TUA MENSAGEM' : 'YOUR MESSAGE'}</p>
+                <h3>{pt ? 'Começa por um olá.' : 'Start with a hello.'}</h3>
+              </div>
+            </div>
+            <form
+              onSubmit={sendMessage}
+              className={styles.contactForm}
+              action={contactFormEndpoint}
+              method="POST"
+              aria-busy={status === 'sending'}
+            >
               <input
-                id="contact-website"
-                name="_gotcha"
-                type="text"
-                autoComplete="off"
-                tabIndex={-1}
+                type="hidden"
+                name="subject"
+                value={
+                  pt
+                    ? 'Novo contacto — Portefólio Dinis Félix'
+                    : 'New contact — Dinis Félix portfolio'
+                }
               />
-            </div>
-            <div>
-              <label htmlFor="contact-name">{pt ? 'Nome' : 'Name'}</label>
-              <input
-                id="contact-name"
-                name="name"
-                autoComplete="name"
-                required
-                minLength={2}
-                maxLength={100}
-              />
-            </div>
-            <div>
-              <label htmlFor="contact-email">Email</label>
-              <input
-                id="contact-email"
-                type="email"
-                name="email"
-                autoComplete="email"
-                required
-                maxLength={254}
-              />
-            </div>
-            <div className={styles.messageField}>
-              <label htmlFor="contact-message">{pt ? 'Mensagem' : 'Message'}</label>
-              <textarea
-                id="contact-message"
-                name="message"
-                required
-                minLength={10}
-                maxLength={5000}
-                rows={4}
-              />
-            </div>
-            <button type="submit" disabled={status === 'sending'} className={styles.sendButton}>
-              {status === 'sending'
-                ? pt
-                  ? 'A enviar…'
-                  : 'Sending…'
-                : pt
-                  ? 'Enviar mensagem'
-                  : 'Send message'}
-              <ArrowUpRight size={18} aria-hidden="true" />
-            </button>
-            <p role="status" className={styles.formStatus}>
-              {status === 'success'
-                ? pt
-                  ? 'Mensagem enviada. Obrigado pelo contacto!'
-                  : 'Message sent. Thanks for getting in touch!'
-                : status === 'limited'
+              <div hidden aria-hidden="true">
+                <label htmlFor="contact-website">Website</label>
+                <input
+                  id="contact-website"
+                  name="_gotcha"
+                  type="text"
+                  autoComplete="off"
+                  tabIndex={-1}
+                />
+              </div>
+              <div>
+                <label htmlFor="contact-name">{pt ? 'Nome' : 'Name'}</label>
+                <input
+                  id="contact-name"
+                  name="name"
+                  autoComplete="name"
+                  placeholder={pt ? 'O teu nome' : 'Your name'}
+                  required
+                  minLength={2}
+                  maxLength={100}
+                />
+              </div>
+              <div>
+                <label htmlFor="contact-email">Email</label>
+                <input
+                  id="contact-email"
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  placeholder={pt ? 'O teu endereço de email' : 'Your email address'}
+                  required
+                  maxLength={254}
+                />
+              </div>
+              <div className={styles.messageField}>
+                <label htmlFor="contact-message">{pt ? 'Mensagem' : 'Message'}</label>
+                <textarea
+                  id="contact-message"
+                  name="message"
+                  required
+                  minLength={10}
+                  maxLength={5000}
+                  rows={4}
+                  placeholder={
+                    pt ? 'O que gostavas de construir?' : 'What would you like to build?'
+                  }
+                />
+              </div>
+              <button type="submit" disabled={status === 'sending'} className={styles.sendButton}>
+                {status === 'sending'
                   ? pt
-                    ? 'O envio está temporariamente indisponível. Usa o email acima.'
-                    : 'Sending is temporarily unavailable. Please use the email above.'
-                  : status === 'error'
+                    ? 'A enviar…'
+                    : 'Sending…'
+                  : pt
+                    ? 'Enviar mensagem'
+                    : 'Send message'}
+                <Send size={18} aria-hidden="true" />
+              </button>
+              <p role="status" className={styles.formStatus}>
+                {status === 'success'
+                  ? pt
+                    ? 'Mensagem enviada. Obrigado pelo contacto!'
+                    : 'Message sent. Thanks for getting in touch!'
+                  : status === 'limited'
                     ? pt
-                      ? 'Não foi possível enviar. Tenta novamente ou usa o email acima.'
-                      : 'Could not send your message. Please try again or use the email above.'
-                    : ''}
-            </p>
-          </form>
-        </details>
+                      ? 'O envio está temporariamente indisponível. Usa o email acima.'
+                      : 'Sending is temporarily unavailable. Please use the email above.'
+                    : status === 'error'
+                      ? pt
+                        ? 'Não foi possível enviar. Tenta novamente ou usa o email acima.'
+                        : 'Could not send your message. Please try again or use the email above.'
+                      : ''}
+              </p>
+            </form>
+          </div>
+        </div>
         <footer className={styles.footer}>
           <a href="#home">
             Dinis Félix<span>© {new Date().getFullYear()}</span>

@@ -255,18 +255,22 @@
   gap: 28px;
   min-height: 51px;
   padding: 14px 22px;
-  font-size: 12px;
-  background: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--accent);
   color: var(--page-bg);
-  border-radius: 2px;
+  border-radius: 999px;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 18%, transparent);
   transition:
-    background 0.25s,
+    box-shadow 0.25s,
     transform 0.3s var(--ease);
 }
 .primaryButton:hover {
-  background: #244ce4;
-  color: #fff;
-  transform: translateY(-3px);
+  box-shadow: 0 7px 20px color-mix(in srgb, var(--accent) 28%, transparent);
+  transform: translateY(-2px);
+}
+.primaryButton:active {
+  transform: translateY(0);
 }
 .primaryButton > svg {
   transition: transform 0.3s var(--ease);
@@ -451,6 +455,16 @@
   padding-top: 20px;
   margin-bottom: 52px;
   border-top: 1px solid var(--line);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .projectCard {
+    transform: scale(var(--card-scale, 1));
+    transform-origin: center top;
+  }
+  .projectCard:focus-within,
+  .projectCard:has(details[open]) {
+    transform: none;
+  }
 }
 .projectTopline {
   display: flex;
@@ -902,8 +916,8 @@
   border-bottom: 1px solid var(--text);
 }
 .contact {
-  background: #244ce4;
-  color: #fff;
+  background: var(--page-bg);
+  color: var(--text);
   padding-top: 60px;
 }
 .contactTop {
@@ -912,30 +926,31 @@
   justify-content: space-between;
 }
 .contactTop .eyebrow {
-  color: #d9e0ff;
+  color: var(--muted);
+}
+.contactTop > svg {
+  color: var(--accent);
 }
 .contactHeading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 45px;
-  margin-top: 48px;
+  display: block;
+  margin-bottom: 44px;
 }
 .contactHeading h2 {
-  font-size: clamp(45px, 5.9vw, 88px);
+  font-size: clamp(46px, 5.2vw, 76px);
   font-weight: 450;
   line-height: 1.03;
   letter-spacing: -0.06em;
 }
 .contactHeading h2 em {
   letter-spacing: -0.065em;
+  color: var(--accent);
 }
 .contactHeading > p {
-  color: #e0e6ff;
+  color: var(--muted);
   font-size: 13px;
   line-height: 1.8;
-  max-width: 240px;
-  padding-bottom: 8px;
+  max-width: 34ch;
+  margin-top: 24px;
 }
 .emailRow {
   display: flex;
@@ -943,8 +958,7 @@
   align-items: center;
   gap: 24px;
   margin-top: 58px;
-  padding-bottom: 25px;
-  border-bottom: 1px solid #ffffff60;
+  padding-bottom: 8px;
 }
 .emailLink {
   display: flex;
@@ -967,18 +981,44 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background: transparent;
-  color: #fff;
+  background: var(--surface);
+  color: var(--text);
   min-height: 46px;
   min-width: 141px;
-  border: 1px solid #ffffff70;
-  border-radius: 2px;
+  border: 0;
+  border-radius: 999px;
   padding: 12px 16px;
   font-size: 11px;
   transition: background 0.25s;
 }
 .copyButton:hover {
-  background: #ffffff18;
+  background: color-mix(in srgb, var(--text) 10%, var(--page-bg));
+  color: var(--text);
+}
+.contactActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.cvButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 12px 20px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--page-bg);
+  font-size: 12px;
+  font-weight: 600;
+  transition: transform 0.2s var(--ease), box-shadow 0.2s;
+}
+.cvButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 16px color-mix(in srgb, var(--accent) 24%, transparent);
 }
 .copyIcon {
   position: relative;
@@ -1009,7 +1049,7 @@
   min-height: 36px;
   padding-top: 9px;
   font-size: 11px;
-  color: #e0e6ff;
+  color: var(--muted);
   display: flex;
   align-items: center;
   gap: 16px;
@@ -1034,6 +1074,7 @@
 }
 .contactLinks > div {
   display: flex;
+  flex-wrap: wrap;
   gap: 30px;
   margin-right: auto;
 }
@@ -1048,48 +1089,121 @@
   text-decoration: underline;
   text-underline-offset: 5px;
 }
-.contactFormDisclosure {
-  border-top: 1px solid #ffffff40;
+.contactGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(32px, 6vw, 96px);
+  margin-block: 56px 72px;
 }
-.contactFormDisclosure > summary {
+.contactDirect {
+  min-width: 0;
+  padding-top: 0;
+}
+.contactLabel {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  font-weight: 500;
+}
+.contactDirect > .contactLabel {
+  color: var(--muted);
+}
+.contactDirect .emailRow {
+  align-items: flex-start;
+  flex-direction: column;
+  margin-top: 16px;
+  gap: 14px;
+}
+.contactDirect .emailLink {
+  gap: 14px;
+  font-size: clamp(24px, 2.65vw, 40px);
+  overflow-wrap: anywhere;
+}
+.contactDirect .emailLink > svg {
+  width: 26px;
+  height: 26px;
+}
+.contactDirect .contactLinks {
+  align-items: flex-start;
+  gap: 16px 30px;
+  padding-block: 12px 0;
+}
+.contactDirect .contactLinks > div {
+  width: 100%;
+  gap: 12px 24px;
+}
+.contactDirect .contactLinks > a:last-child {
+  margin-left: 0;
+}
+.contactFormPanel {
+  min-width: 0;
+  padding: 6px 0 10px;
+}
+.contactFormHeading {
   display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  width: fit-content;
-  max-width: 100%;
-  min-height: 62px;
-  font-size: 11px;
-  color: #e0e6ff;
+  gap: 20px;
 }
-.contactFormDisclosure[open] > summary {
-  color: #fff;
+.contactFormHeading .contactLabel,
+.contactFormHeading > svg {
+  color: var(--muted);
+}
+.contactFormHeading h3 {
+  margin-top: 14px;
+  font-size: clamp(26px, 2.6vw, 36px);
+  font-weight: 450;
+  line-height: 1.1;
+  letter-spacing: -0.055em;
+}
+.contactFormIntro {
+  max-width: 38ch;
+  margin-top: 15px;
+  color: #65665f;
+  font-size: 12px;
+  line-height: 1.7;
 }
 .contactForm {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 25px;
-  max-width: 780px;
-  padding-block: 12px 35px;
+  gap: 30px 24px;
+  padding-top: 36px;
+}
+.contactForm > div {
+  min-width: 0;
 }
 .contactForm label {
   display: block;
   margin-bottom: 9px;
-  font-size: 12px;
+  font-size: 11px;
+  color: var(--muted);
 }
 .contactForm input,
 .contactForm textarea {
   display: block;
-  background: #ffffff0d;
-  border: 1px solid #ffffff70;
-  color: #fff;
+  background: color-mix(in srgb, var(--surface) 70%, var(--page-bg));
+  border: 0;
+  color: var(--text);
   width: 100%;
-  padding: 12px;
+  padding: 15px 18px;
   border-radius: 12px;
   font-size: 16px;
+  min-height: 48px;
+  transition: background 0.2s, box-shadow 0.2s;
+}
+.contactForm input::placeholder,
+.contactForm textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+.contactForm input:focus,
+.contactForm textarea:focus {
+  background: var(--surface);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
 }
 .contactForm textarea {
   resize: vertical;
-  min-height: 110px;
+  min-height: 145px;
 }
 .messageField {
   grid-column: 1 / -1;
@@ -1097,19 +1211,44 @@
 .sendButton {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 25px;
-  justify-self: start;
-  background: #f4f2eb;
-  color: #244ce4;
-  padding: 14px 20px;
-  min-height: 48px;
-  font-size: 12px;
+  justify-content: space-between;
+  gap: 28px;
+  grid-column: 1 / -1;
+  justify-self: end;
+  background: var(--accent);
+  color: var(--page-bg);
+  padding: 16px 24px;
+  min-height: 52px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 18%, transparent);
+  transition: transform 0.2s var(--ease), box-shadow 0.2s;
+}
+.sendButton > svg {
+  transform: rotate(45deg);
+}
+.sendButton:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 7px 20px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+.sendButton:active:not(:disabled) {
+  transform: translateY(0);
+}
+.sendButton:disabled {
+  box-shadow: none;
 }
 .formStatus {
+  grid-column: 1 / -1;
   align-self: center;
   font-size: 12px;
   line-height: 1.6;
+}
+.formStatus:empty {
+  display: none;
+}
+.contact .contactFormPanel :focus-visible {
+  outline-color: var(--accent);
 }
 .footer {
   padding-block: 25px;
@@ -1118,8 +1257,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 25px;
-  border-top: 1px solid #ffffff40;
-  color: #e0e6ff;
+  color: var(--muted);
   font-size: 10px;
 }
 .footer > a {
@@ -1129,16 +1267,16 @@
   min-height: 32px;
 }
 .footer > a:first-child {
-  color: #fff;
+  color: var(--text);
   font-weight: 500;
 }
 .footer > a:first-child > span {
-  color: #e0e6ff;
+  color: var(--muted);
   font-weight: 400;
   margin-left: 8px;
 }
 .contact :focus-visible {
-  outline-color: #fff;
+  outline-color: var(--accent);
 }
 
 .headerLogo {
@@ -1436,7 +1574,7 @@
     gap: 30px;
   }
   .contactHeading > p {
-    max-width: 190px;
+    max-width: 34ch;
   }
   .emailLink {
     gap: 20px;
@@ -1877,9 +2015,24 @@
     grid-template-columns: 1fr;
     gap: 20px;
   }
-  .contactFormDisclosure > summary {
-    font-size: 11px;
-    min-height: 60px;
+  .contactGrid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    margin-block: 32px 40px;
+  }
+  .contactFormPanel {
+    padding: 30px 0 0;
+  }
+  .contactDirect {
+    padding-top: 0;
+  }
+  .contactDirect .emailRow {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .contactDirect .emailLink {
+    font-size: clamp(24px, 5.5vw, 37px);
   }
   .footer {
     flex-wrap: wrap;
