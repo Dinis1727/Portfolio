@@ -47,9 +47,6 @@ export default function Contact() {
     sending.current = true
     setStatus('sending')
     try {
-      if (!/^https:\/\/formspree\.io\/f\/[a-z0-9]+\/?$/i.test(contactFormEndpoint)) {
-        throw new Error('Invalid Formspree endpoint')
-      }
       const response = await fetch(contactFormEndpoint, {
         method: 'POST',
         headers: { Accept: 'application/json' },
@@ -170,6 +167,7 @@ export default function Contact() {
               method="POST"
               aria-busy={status === 'sending'}
             >
+              <input type="hidden" name="locale" value={locale} />
               <input
                 type="hidden"
                 name="subject"
@@ -240,8 +238,8 @@ export default function Contact() {
               <p role="status" className={styles.formStatus}>
                 {status === 'success'
                   ? pt
-                    ? 'Mensagem enviada. Obrigado pelo contacto!'
-                    : 'Message sent. Thanks for getting in touch!'
+                    ? 'Mensagem enviada. Obrigado! Respondo-te em breve.'
+                    : 'Message sent. Thank you! I’ll get back to you soon.'
                   : status === 'limited'
                     ? pt
                       ? 'O envio está temporariamente indisponível. Usa o email acima.'

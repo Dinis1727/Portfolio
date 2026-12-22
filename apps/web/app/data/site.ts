@@ -1,9 +1,11 @@
 export const contactEmail = 'dinisdev1@gmail.com'
 export const contactPhone = '+351 918 544 992'
 export const cvUrl = '/Dinis-Felix-CV.pdf'
-export const contactFormEndpoint = (
-  process.env.NEXT_PUBLIC_FORMSPREE_ENDPOINT || 'https://formspree.io/f/xaeepgya'
-).trim()
+// The static export has no server to call Resend, so it keeps using Formspree.
+export const contactFormEndpoint =
+  process.env.NEXT_PUBLIC_STATIC_EXPORT === '1'
+    ? (process.env.NEXT_PUBLIC_FORMSPREE_ENDPOINT || 'https://formspree.io/f/xaeepgya').trim()
+    : '/api/contact'
 
 export const socialLinks = [
   { label: 'GitHub', href: 'https://github.com/Dinis1727' },

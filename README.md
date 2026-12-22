@@ -30,8 +30,8 @@ Copy the examples and adjust URLs/ports:
 cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env
 ```
-The frontend sends contact messages through Formspree and works independently of the API.
-`NEXT_PUBLIC_FORMSPREE_ENDPOINT` can override the public form URL already configured in the site.
+The frontend sends contact messages through Resend and works independently of the API.
+Set `RESEND_API_KEY` in `apps/web/.env.local` to send them; see "Formulário por email" below.
 For the optional NestJS API, `DATABASE_URL` must point to Postgres.
 Set `ADMIN_API_TOKEN` to a long random value to enable `POST /projects`; without it, the route rejects every request.
 `CORS_ORIGINS` lists the allowed browser origins, and `TRUST_PROXY_HOPS` the number of trusted reverse proxies.
@@ -45,7 +45,7 @@ pnpm prisma db seed --schema=prisma/schema.prisma   # optional
 ## Development
 
 - API: `pnpm --filter api dev` (runs at `http://localhost:4000`)
-- Web: `pnpm --filter web dev` (portfolio and Formspree contact form)
+- Web: `pnpm --filter web dev` (portfolio and contact form)
 - Run frontend and optional API together: `pnpm dev`
 
 ## Build and local production
@@ -92,25 +92,30 @@ Para rever o build de produção: `pnpm --filter web build`, seguido de
 
 ## Formulário por email
 
-O formulário envia diretamente para `https://formspree.io/f/xaeepgya` e confirma
-o envio quando o Formspree aceita o pedido. Não usa `/api/contact` nem depende da
-API NestJS ou de PostgreSQL. Os contactos anteriores na base de dados mantêm-se;
-as novas mensagens deste formulário passam a ser tratadas pelo Formspree.
+O formulário envia para `/api/contact`, uma rota do próprio site que usa o
+[Resend](https://resend.com) para enviar dois emails:
 
-O destinatário é o email confirmado nas definições do formulário no Formspree.
-O campo `email` define o endereço de resposta do visitante. O formulário mantém
-os estados de envio, sucesso e erro, conserva os campos se o envio falhar e
-inclui o campo antispam `_gotcha`.
+1. a mensagem, para `CONTACT_TO_EMAIL`, com o visitante como endereço de resposta;
+2. uma confirmação automática de `noreply@dinis-felix.pt` para o visitante, no
+   idioma em que estava a ver o site.
 
-Para trocar de formulário, definir `NEXT_PUBLIC_FORMSPREE_ENDPOINT` em
-`apps/web/.env.local` e no alojamento, antes da build. É um URL público; não é
-precisa uma API key nem a palavra-passe do email. As variáveis `NEXT_PUBLIC_*`
-são incluídas na build, pelo que uma alteração exige voltar a publicar.
+Os textos estão em `apps/web/app/lib/contact-emails.ts`. Não depende da API NestJS
+nem de PostgreSQL.
 
-O [plano gratuito do Formspree](https://formspree.io/plans) inclui 50 submissões
-por mês. Confirmar o email destinatário e manter as notificações por email
-ativas no painel do serviço. A eventual configuração de CAPTCHA é gerida no
-Formspree; para CAPTCHA com AJAX, seguir a integração indicada no respetivo painel.
+Configuração:
+
+1. No Resend, adicionar o domínio `dinis-felix.pt` e copiar os registos DNS
+   indicados para a Cloudflare, com o proxy desligado ("DNS only") nesses registos.
+   Esperar por "Verified". O proxy do site pode ficar ligado, com o SSL em "Full".
+2. Criar uma API key com permissão "Sending access".
+3. Na Vercel, em Settings > Environment Variables, criar `RESEND_API_KEY` e voltar a
+   publicar. Para testar localmente, usar `apps/web/.env.local`, que o Git ignora.
+
+A chave é secreta: nunca usar o prefixo `NEXT_PUBLIC_` nem fazer commit dela.
+
+Contra abusos, a rota só aceita pedidos do próprio site, limita os pedidos por IP,
+tem o campo antispam `_gotcha` e envia no máximo uma confirmação por endereço em
+cada 24 horas.
 
 ## Publicação gratuita como site estático
 
@@ -122,6 +127,7 @@ pnpm --filter web build:static
 
 A pasta a publicar é `apps/web/out`. Esta versão inclui HTML, CSS, JavaScript,
 imagens e CV, e pode ser servida sem um processo Node.js ou uma base de dados.
+Sem servidor, o formulário desta versão usa o Formspree e não envia a confirmação automática.
 Os temas, idiomas, detalhes de projetos, animações Three.js e o formulário
 continuam a funcionar no browser.
 

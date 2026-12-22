@@ -451,6 +451,7 @@
   position: relative;
 }
 .projectCard {
+  --card-inset: 32px;
   background: var(--page-bg);
   padding-top: 20px;
   margin-bottom: 52px;
@@ -472,6 +473,7 @@
   align-items: center;
   font-size: 10px;
   margin-bottom: 18px;
+  padding-inline: var(--card-inset);
 }
 .projectTopline > span:first-child {
   color: var(--accent);
@@ -701,7 +703,7 @@
   justify-content: space-between;
   align-items: center;
   gap: 30px;
-  padding-block: 25px 22px;
+  padding: 25px var(--card-inset) 22px;
 }
 .projectInfo h3 {
   font-size: clamp(27px, 3vw, 43px);
@@ -745,7 +747,7 @@
 .projectDetails > summary {
   display: flex;
   align-items: center;
-  padding-block: 18px;
+  padding: 18px var(--card-inset);
   gap: 25px;
   font-size: 11px;
   min-height: 52px;
@@ -768,7 +770,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 32px;
-  padding: 12px 0 32px;
+  padding: 12px var(--card-inset) 32px;
 }
 .caseStudy h4 {
   font-size: 11px;
@@ -1541,6 +1543,9 @@
   .projectArt {
     aspect-ratio: 1.9;
   }
+  .projectCard {
+    --card-inset: 24px;
+  }
   .artIndex {
     left: 24px;
     top: 20px;
@@ -1728,6 +1733,7 @@
     font-size: 11px;
   }
   .projectCard {
+    --card-inset: 17px;
     padding-top: 14px;
     margin-bottom: 35px;
   }
