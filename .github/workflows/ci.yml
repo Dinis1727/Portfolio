@@ -1,16 +1,21 @@
 name: CI
 on: [push]
 
+permissions:
+  contents: read
+
 jobs:
   api:
     name: Build API
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Setup pnpm
         run: |
@@ -18,7 +23,7 @@ jobs:
           corepack prepare pnpm@10.0.0 --activate
 
       - name: Install dependencies (root)
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
 
       - name: Build API
         run: pnpm --filter api build
@@ -29,10 +34,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Setup pnpm
         run: |
@@ -40,7 +47,7 @@ jobs:
           corepack prepare pnpm@10.0.0 --activate
 
       - name: Install dependencies (root)
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
 
       - name: Build Web
         run: pnpm --filter web build

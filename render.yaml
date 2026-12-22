@@ -5,6 +5,19 @@ services:
     runtime: static
     buildCommand: pnpm install --frozen-lockfile --filter web... && pnpm --filter web build:static
     staticPublishPath: apps/web/out
+    headers:
+      - path: /*
+        name: X-Frame-Options
+        value: DENY
+      - path: /*
+        name: Content-Security-Policy
+        value: frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /*
+        name: Referrer-Policy
+        value: strict-origin-when-cross-origin
     envVars:
       - key: NEXT_PUBLIC_FORMSPREE_ENDPOINT
         value: https://formspree.io/f/xaeepgya

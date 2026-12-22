@@ -14,7 +14,7 @@ export default function Contact() {
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'manual'>('idle')
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error' | 'limited'>('idle')
   const sending = useRef(false)
-  const timer = useRef<ReturnType<typeof setTimeout>>()
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const manualEmail = useRef<HTMLInputElement>(null)
 
   useEffect(() => () => clearTimeout(timer.current), [])

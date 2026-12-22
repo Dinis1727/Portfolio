@@ -33,6 +33,8 @@ cp apps/web/.env.example apps/web/.env
 The frontend sends contact messages through Formspree and works independently of the API.
 `NEXT_PUBLIC_FORMSPREE_ENDPOINT` can override the public form URL already configured in the site.
 For the optional NestJS API, `DATABASE_URL` must point to Postgres.
+Set `ADMIN_API_TOKEN` to a long random value to enable `POST /projects`; without it, the route rejects every request.
+`CORS_ORIGINS` lists the allowed browser origins, and `TRUST_PROXY_HOPS` the number of trusted reverse proxies.
 
 3) Database (optional API)
 ```sh
@@ -65,8 +67,8 @@ Note: Next.js recommends installing `sharp` for production image optimization.
 ## Main API endpoints
 
 - `GET /projects` - list projects
-- `POST /projects` - create project
-- `POST /contact` - register contact
+- `POST /projects` - create project; requires `Authorization: Bearer <ADMIN_API_TOKEN>`
+- `POST /contact` - register contact (5 requests per minute per IP)
 
 ## Useful scripts
 

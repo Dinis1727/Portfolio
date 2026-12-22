@@ -1,4 +1,6 @@
-import { Body, Controller, Get, Post } from '@nestjs/common'
+import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common'
+import { ApiBearerAuth } from '@nestjs/swagger'
+import { AdminTokenGuard } from '../../common/admin-token.guard'
 import { ProjectsService } from './projects.service'
 import { CreateProjectDto } from './dto/create-project.dto'
 
@@ -12,6 +14,8 @@ export class ProjectsController {
 	}
 
 	@Post()
+	@UseGuards(AdminTokenGuard)
+	@ApiBearerAuth()
 	create(@Body() dto: CreateProjectDto) {
 		return this.service.create(dto)
 	}
