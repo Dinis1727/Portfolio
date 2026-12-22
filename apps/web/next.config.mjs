@@ -15,9 +15,9 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
 
-  // The static export has no server: it leaves out `*.server.ts` routes, and its
+  // The static export has no server: it leaves out `route.js` files, and its
   // contact form uses Formspree instead of /api/contact. Its headers are in render.yaml.
-  pageExtensions: isStaticExport ? ['tsx', 'ts'] : ['server.ts', 'tsx', 'ts'],
+  pageExtensions: isStaticExport ? ['tsx', 'ts'] : ['tsx', 'ts', 'js'],
   env: { NEXT_PUBLIC_STATIC_EXPORT: isStaticExport ? '1' : '' },
   ...(isStaticExport
     ? { output: 'export' }

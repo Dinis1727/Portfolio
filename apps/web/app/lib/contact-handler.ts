@@ -1,9 +1,8 @@
-// The `.server.ts` extension keeps this route out of the static export, which
-// cannot run code on a server (see pageExtensions in next.config.mjs).
+// POST /api/contact, exposed by app/api/contact/route.js.
 import { createHash } from 'node:crypto'
-import { contactEmail } from '../../data/site'
-import { clientIp } from '../../lib/client-ip'
-import { confirmationEmail, notificationEmail, type ContactMessage } from '../../lib/contact-emails'
+import { contactEmail } from '../data/site'
+import { clientIp } from './client-ip'
+import { confirmationEmail, notificationEmail, type ContactMessage } from './contact-emails'
 
 const MAX_BODY_BYTES = 64 * 1024
 const WINDOW_MS = 10 * 60 * 1000
