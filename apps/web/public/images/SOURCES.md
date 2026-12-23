@@ -3,12 +3,11 @@
 Recursos existentes reutilizados. A capa ilustrativa de Ifprotec foi gerada pelo autor com ChatGPT e fornecida para esta revisão.
 
 - `dinis-felix.webp`: conversão do retrato original `public/profile.png` deste repositório (3648 × 3648 → 960 × 960).
-- `oxala-interior.webp`: `Oxala/oxala-site/public/hero-bg.png`, recurso da identidade do Restaurante Oxalá no projeto local do autor.
-- `masterfork-brand.webp`: `Masterfork/apps/frontend/public/Masterbeer.png`, recurso da marca no projeto local do autor.
-- `masterbeer-loira.webp`: `Masterfork/apps/frontend/public/shop/loira-wb.png`, fotografia existente no mesmo projeto.
+- `oxala-tablet-vinhos.webp` e `oxala-tablet-ementa.webp`: capturas da carta de vinhos (tablet na horizontal, 1180 × 820) e da ementa (tablet na vertical, 820 × 1180) do site `Oxala/oxala-site`, a correr localmente em 2026-12-23. A fotografia da mesa é do Instagram do restaurante (@restauranteoxalaovar).
+- `masterfork-site.webp` e `masterfork-mobile.webp`: capturas da loja Masterbeer (1440 px) e da página inicial (390 px) de `Masterfork/apps/frontend`, com o design de dezembro de 2026 e fotografias de masterfork.pt, a correr localmente em 2026-12-23.
 - `og-portfolio.png`: imagem de partilha produzida a partir da nova composição do portefólio.
 
-As molduras de navegador/telemóvel de Oxalá e Masterfork são composições gráficas em HTML/CSS para apresentar os recursos; não são capturas certificadas dos websites publicados. A capa de Ifprotec é uma imagem ilustrativa fornecida pelo autor.
+As molduras de navegador, tablet e telemóvel são desenhadas em CSS; o conteúdo são capturas reais das versões locais, que podem diferir dos sites publicados. A capa de Ifprotec é uma imagem ilustrativa fornecida pelo autor.
 
 As variantes `-384.webp` e `-768.webp` são servidas diretamente através do loader local de Next/Image, com `srcset`, `sizes` e carregamento diferido. Não é necessário um encoder de imagens no servidor.
 

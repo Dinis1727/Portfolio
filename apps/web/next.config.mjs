@@ -15,6 +15,9 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
 
+  // Esconde o botão "N" do Next.js durante o desenvolvimento.
+  devIndicators: false,
+
   // The static export has no server: it leaves out `route.js` files, and its
   // contact form uses Formspree instead of /api/contact. Its headers are in render.yaml.
   pageExtensions: isStaticExport ? ['tsx', 'ts'] : ['tsx', 'ts', 'js'],

@@ -10,7 +10,6 @@
   --accent: #244ce4;
   --line: #d3d3c9;
   --surface: #e9e8df;
-  --header-bg: rgb(244 242 235 / 94%);
   --gutter: clamp(20px, 4.5vw, 72px);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -23,7 +22,6 @@ html[data-theme='dark'] {
   --accent: #9aafff;
   --line: #41443e;
   --surface: #272a26;
-  --header-bg: rgb(27 29 28 / 94%);
 }
 
 * {

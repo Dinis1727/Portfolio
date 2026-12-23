@@ -7,11 +7,15 @@ import Image, { type ImageLoaderProps, type ImageProps } from 'next/image'
 function localImageLoader({ src, width }: ImageLoaderProps) {
   const widths = src.includes('dinis-felix')
     ? [384, 768, 960]
-    : src.includes('masterbeer-loira')
-      ? [384, 680]
-      : src.includes('ifprotec-cover')
-        ? [384, 768, 1400, 1859]
-        : [384, 768, 1400]
+    : src.includes('-mobile')
+      ? [384, 780]
+      : src.includes('tablet-vinhos')
+        ? [384, 768, 1400]
+        : src.includes('tablet-ementa')
+          ? [384, 768, 1200]
+          : src.includes('-site')
+            ? [384, 768, 1400, 1800]
+            : [384, 768, 1400, 1859]
   const selected = widths.find((size) => size >= width) ?? widths[widths.length - 1]
   const asset =
     selected === widths[widths.length - 1] ? src : src.replace('.webp', `-${selected}.webp`)

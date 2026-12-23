@@ -14,104 +14,69 @@ function ProjectVisual({ project }: { project: StaticProject }) {
   if (project.visual === 'oxala')
     return (
       <div className={`${styles.projectArt} ${styles.oxalaArt}`}>
-        <span className={styles.artIndex} aria-hidden="true">
-          01 / OXALÁ
-        </span>
-        <div className={styles.oxalaBrowser}>
-          <div className={styles.browserChrome} aria-hidden="true">
-            <span />
-            <span />
-            <span />
-            <i>Oxalá · Restaurante</i>
-          </div>
-          <div className={styles.oxalaScreen}>
-            <div className={styles.oxalaNav} aria-hidden="true">
-              <b>OXALÁ</b>
-              <span>EMENTA &nbsp; CARTA DE VINHOS</span>
-            </div>
-            <div className={styles.oxalaImage}>
-              <Image
-                src="/images/oxala-interior.webp"
-                alt={
-                  pt
-                    ? 'Identidade do Restaurante Oxalá com cavalos-marinhos dourados sobre o interior do restaurante'
-                    : 'Restaurante Oxalá identity with golden seahorses over its interior'
-                }
-                fill
-                sizes="(max-width: 600px) 85vw, (max-width: 1100px) 75vw, 850px"
-              />
-            </div>
-            <p aria-hidden="true">
-              {pt ? 'Uma experiência para saborear.' : 'An experience to savour.'}
-            </p>
+        <div className={`${styles.tablet} ${styles.tabletLandscape}`}>
+          <div className={styles.tabletScreen}>
+            <Image
+              src="/images/oxala-tablet-vinhos.webp"
+              alt={
+                pt
+                  ? 'Carta de vinhos do Restaurante Oxalá num tablet, com a fotografia da garrafeira, o mapa das regiões e as garrafas'
+                  : 'Restaurante Oxalá wine list on a tablet, with a photo of the cellar, the region map and the bottles'
+              }
+              fill
+              sizes="(max-width: 760px) 74vw, (max-width: 1585px) 54vw, 820px"
+            />
           </div>
         </div>
-        <div className={styles.menuMockup} aria-hidden="true">
-          <span className={styles.phoneNotch} />
-          <span className={styles.menuBrand}>OXALÁ</span>
-          <span className={styles.menuCaption}>RESTAURANTE</span>
-          <span className={styles.menuHeading}>À sua mesa.</span>
-          <span className={styles.menuLine}>
-            Ementa <ArrowUpRight size={14} />
-          </span>
-          <span className={styles.menuLine}>
-            Carta de vinhos <ArrowUpRight size={14} />
-          </span>
-          <span className={styles.menuLanguages}>PT &nbsp; EN &nbsp; FR &nbsp; ES</span>
+        <div className={`${styles.tablet} ${styles.tabletPortrait}`}>
+          <div className={styles.tabletScreen}>
+            <Image
+              src="/images/oxala-tablet-ementa.webp"
+              alt={
+                pt
+                  ? 'Ementa do Restaurante Oxalá num tablet, com a fotografia de uma mesa posta e as entradas'
+                  : 'Restaurante Oxalá food menu on a tablet, with a photo of a set table and the starters'
+              }
+              fill
+              sizes="(max-width: 760px) 36vw, (max-width: 1585px) 28vw, 420px"
+            />
+          </div>
         </div>
-        <span className={styles.artCaption} aria-hidden="true">
-          WEB DEVELOPMENT / SANITY CMS
-        </span>
       </div>
     )
 
   if (project.visual === 'masterfork')
     return (
       <div className={`${styles.projectArt} ${styles.masterforkArt}`}>
-        <span className={styles.artIndex} aria-hidden="true">
-          02 / MASTERFORK
-        </span>
-        <div className={styles.masterforkBrowser}>
+        <div className={styles.siteBrowser}>
           <div className={styles.browserChrome} aria-hidden="true">
             <span />
             <span />
             <span />
-            <i>Masterfork · Masterbeer</i>
           </div>
-          <div className={styles.masterforkNav} aria-hidden="true">
-            <b>
-              masterfork<span>®</span>
-            </b>
-            <span>SERVIÇOS &nbsp; FORMAÇÃO &nbsp; MASTERBEER</span>
-          </div>
-          <div className={styles.masterforkImage}>
+          <div className={styles.siteScreen}>
             <Image
-              src="/images/masterfork-brand.webp"
+              src="/images/masterfork-site.webp"
               alt={
                 pt
-                  ? 'Imagem original da Masterbeer com as cervejas Ruiva, Loira e Preta e a identidade Masterfork'
-                  : 'Original Masterbeer image featuring Ruiva, Loira and Preta beers with the Masterfork identity'
+                  ? 'Loja Masterbeer no site da Masterfork, com as cinco cervejas em painéis de cores diferentes'
+                  : 'Masterbeer shop on the Masterfork website, with the five beers in panels of different colours'
               }
               fill
-              sizes="(max-width: 600px) 90vw, (max-width: 1100px) 75vw, 850px"
+              sizes="(max-width: 760px) 84vw, (max-width: 1585px) 70vw, 1080px"
             />
           </div>
         </div>
-        <div className={styles.beerPhoto}>
+        <div className={styles.sitePhone}>
           <Image
-            src="/images/masterbeer-loira.webp"
+            src="/images/masterfork-mobile.webp"
             alt={
-              pt
-                ? 'Duas garrafas de Masterbeer num brinde'
-                : 'Two Masterbeer bottles raised in a toast'
+              pt ? 'Página inicial da Masterfork no telemóvel' : 'Masterfork home page on a phone'
             }
             fill
-            sizes="(max-width: 600px) 30vw, 240px"
+            sizes="(max-width: 760px) 27vw, 240px"
           />
         </div>
-        <span className={styles.artCaption} aria-hidden="true">
-          FULL STACK / NEXT.JS + NODE.JS
-        </span>
       </div>
     )
 
@@ -152,7 +117,10 @@ export default function ProjectCard({ project, index }: { project: StaticProject
       }
 
       const top = element.getBoundingClientRect().top
-      const progress = Math.min(1, Math.max(0, (window.innerHeight - top) / Math.max(1, window.innerHeight - 110)))
+      const progress = Math.min(
+        1,
+        Math.max(0, (window.innerHeight - top) / Math.max(1, window.innerHeight - 110)),
+      )
       element.style.setProperty('--card-scale', String(0.92 + progress * 0.08))
     }
 

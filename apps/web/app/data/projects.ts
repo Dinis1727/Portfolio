@@ -21,14 +21,14 @@ export const staticProjects: StaticProject[] = [
   {
     id: 'oxala-menu',
     title: 'Oxalá',
-    category: { pt: 'Restauração · Menu digital', en: 'Hospitality · Digital menu' },
+    category: { pt: 'Restauração · Menu digital para tablet', en: 'Hospitality · Digital menu for tablets' },
     description: {
       pt: 'A experiência à mesa começa no ecrã.',
       en: 'The dining experience starts on screen.',
     },
     challenge: {
-      pt: 'Apresentar a ementa e a carta de vinhos do Restaurante Oxalá, em Ovar, com navegação simples e conteúdos fáceis de atualizar.',
-      en: 'Present the food and wine menus of Restaurante Oxalá in Ovar, with simple navigation and content that is easy to update.',
+      pt: 'Apresentar a ementa e a carta de vinhos do Restaurante Oxalá, em Ovar, em tablets usados à mesa, com navegação simples e conteúdos fáceis de atualizar.',
+      en: 'Present the food and wine menus of Restaurante Oxalá in Ovar on tablets used at the table, with simple navigation and content that is easy to update.',
     },
     contribution: {
       pt: 'Desenvolvi a interface responsiva e a navegação por categorias, com componentes reutilizáveis e conteúdos geridos em Sanity.',

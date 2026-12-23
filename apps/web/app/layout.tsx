@@ -14,7 +14,7 @@ const inter = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://dinis-felix.pt'),
-  title: 'Dinis Félix - Full Stack Developer',
+  title: 'Dinis Félix - Portfolio',
   description:
     'Código sólido. Experiências com intenção. Conhece os projetos de Dinis Félix, developer full stack focado em interfaces intuitivas e sistemas fiáveis.',
   alternates: { canonical: '/' },

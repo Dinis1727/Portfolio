@@ -10,6 +10,7 @@ import styles from '../page.module.css'
 export default function Navbar() {
   const { locale, theme, setLocale, toggleTheme } = usePreferences()
   const [open, setOpen] = useState(false)
+  const [scroll, setScroll] = useState({ scrolled: false, hidden: false })
   const header = useRef<HTMLElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
   const pt = locale === 'pt'
@@ -18,6 +19,33 @@ export default function Navbar() {
     { href: '#about', label: pt ? 'Sobre mim' : 'About' },
     { href: '#contact', label: pt ? 'Contacto' : 'Contact' },
   ]
+
+  // Sem fundo e por cima do conteúdo: recolhe ao descer e volta ao subir.
+  useEffect(() => {
+    let last = window.scrollY
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const y = window.scrollY
+      const moved = Math.abs(y - last) > 6
+      const down = y > last
+      setScroll((value) => {
+        const scrolled = y > 24
+        const hidden = y < 140 ? false : moved ? down : value.hidden
+        return scrolled === value.scrolled && hidden === value.hidden ? value : { scrolled, hidden }
+      })
+      if (moved) last = y
+    }
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    schedule()
+    window.addEventListener('scroll', schedule, { passive: true })
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', schedule)
+    }
+  }, [])
 
   useEffect(() => {
     if (!open) return
@@ -44,7 +72,13 @@ export default function Navbar() {
   }, [open])
 
   return (
-    <header className={styles.header} ref={header}>
+    <header
+      className={styles.header}
+      ref={header}
+      data-scrolled={scroll.scrolled}
+      data-hidden={scroll.hidden && !open}
+      data-open={open}
+    >
       <div className={styles.headerInner}>
         <a
           href="#home"
